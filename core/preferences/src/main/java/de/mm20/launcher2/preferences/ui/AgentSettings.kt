@@ -86,13 +86,15 @@ class AgentSettings internal constructor(
     /** Replace the whole chooser config (import). */
     fun importAssistantConfig(
         order: List<String>, pinned: Set<String>, hidden: Set<String>,
-        modes: Map<String, String>, custom: Set<String>, directLaunchLast: Boolean,
+        modes: Map<String, String>, custom: Set<String>,
     ) {
         dataStore.update { it.copy(agents = it.agents.copy(
             assistantOrder = order.distinct(), assistantPinned = pinned,
             assistantHidden = hidden,
             assistantLaunchModes = modes.filterValues { it in setOf("voice", "assist", "app") },
-            assistantCustomPackages = custom, assistantDirectLaunchLast = directLaunchLast)) }
+            assistantCustomPackages = custom,
+            // Imported files cannot give advance consent to repeat-gesture direct launch.
+            assistantDirectLaunchLast = false)) }
     }
     fun setAssistantDirectLaunchLast(enabled: Boolean) {
         dataStore.update { it.copy(agents = it.agents.copy(assistantDirectLaunchLast = enabled)) }

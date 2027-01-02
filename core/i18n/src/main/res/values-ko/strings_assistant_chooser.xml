@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">기본값 (유예 15분, 유휴 5분)</string>
     <string name="freeze_refreeze_custom_minutes">직접 분 지정</string>
     <string name="freeze_refreeze_apply">적용</string>
+    <string name="assistant_quick_voice">음성</string>
+    <string name="assistant_quick_text">텍스트</string>
+    <string name="assistant_quick_clipboard">클립보드</string>
+    <string name="assistant_quick_photo">사진</string>
+    <string name="assistant_quick_file">파일</string>
+    <string name="assistant_quick_hint">작업을 선택한 후 어시스턴트를 선택하세요</string>
+    <string name="assistant_search_hint">어시스턴트 검색</string>
+    <string name="assistant_add_custom">앱 추가</string>
+    <string name="assistant_remove_custom">사용자 지정 항목 삭제</string>
+    <string name="assistant_recent">최근 항목</string>
+    <string name="assistant_wake_15">15분 후 동결 해제</string>
+    <string name="assistant_wake_60">1시간 후 동결 해제</string>
+    <string name="assistant_wake_morning">내일 08:00에 동결 해제</string>
+    <string name="assistant_profile_work">활성 상태 유지: 업무 (2시간)</string>
+    <string name="assistant_profile_night">활성 상태 유지: 야간 (8시간)</string>
+    <string name="assistant_export">설정 내보내기</string>
+    <string name="assistant_import">설정 가져오기</string>
+    <string name="assistant_text_prompt">보낼 텍스트</string>
+    <string name="assistant_clipboard_empty">클립보드가 비어 있습니다</string>
+    <string name="assistant_wake_scheduled">%1$s의 동결이 예약된 시간에 해제됩니다</string>
 </resources>

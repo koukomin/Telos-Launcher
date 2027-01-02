@@ -2,6 +2,7 @@ package de.mm20.launcher2.ui.assistant
 
 import android.app.KeyguardManager
 import android.content.ClipboardManager
+import android.content.ClipData
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -29,6 +30,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -98,6 +101,7 @@ import de.mm20.launcher2.ui.component.frostedGlass
 import de.mm20.launcher2.ui.overlays.OverlayHost
 import de.mm20.launcher2.ui.theme.TelosAppSurface
 import de.mm20.launcher2.ui.theme.TelosAppTheme
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -116,7 +120,7 @@ import java.util.Date
  * Assistant chooser: shown on long-press Home when Telos is the default assistant (via
  * [TelosVoiceInteractionService]), from the QS tile, the app shortcut, or ACTION_ASSIST.
  * Picking a frozen assistant unfreezes it, starts a refreeze session and launches it.
- * The chooser itself may show on the lock screen; launching requires unlock.
+ * Unlock before rendering interactive chooser content (clipboard, recent apps and config).
  */
 open class AssistantChooserActivity : BaseActivity() {
     private val agentSettings: AgentSettings by inject()
@@ -127,6 +131,29 @@ open class AssistantChooserActivity : BaseActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val keyguard = getSystemService(KeyguardManager::class.java)
+        if (keyguard == null) {
+            finish()
+        } else if (keyguard.isKeyguardLocked) {
+            // Authentication precedes clipboard access, configuration changes and file pickers.
+            keyguard.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
+                override fun onDismissSucceeded() {
+                    if (!isFinishing && !isDestroyed && !keyguard.isKeyguardLocked) showChooser()
+                    else finish()
+                }
+                override fun onDismissCancelled() = finish()
+                override fun onDismissError() = finish()
+            })
+        } else {
+            showChooser()
+        }
+    }
+
+    private fun showChooser() {
+        // If the device is locked again, do not expose the chooser or its recent history.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(false)
+        }
         val sharedText = extractSharedText(intent)
         // Public ACTION_SEND / chooser entry points must never trigger automatic unfreezing.
         val forceChooser = this !is InternalAssistantChooserActivity ||
@@ -171,12 +198,25 @@ open class AssistantChooserActivity : BaseActivity() {
         return text?.takeIf { it.isNotBlank() }
     }
 
+    private var launchInFlight = false
+
     private fun launchAssistant(entry: AssistantEntry, mode: AssistantLaunchMode, text: String?, uri: Uri? = null) {
-        val keyguard = getSystemService(KeyguardManager::class.java)
-        if (keyguard?.isKeyguardLocked == true) {
-            // Chooser may show over the lock screen; the assistant itself may not launch locked.
+        if (launchInFlight || isFinishing || isDestroyed) return
+        if (entry.packageName == packageName || (text != null && text.length > MAX_SHARED_TEXT_CHARS)) {
+            showLaunchError(entry)
+            return
+        }
+        val keyguard = getSystemService(KeyguardManager::class.java) ?: return
+        launchInFlight = true
+        if (keyguard.isKeyguardLocked) {
+            // A re-lock while the chooser is open still blocks delivery.
             keyguard.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
-                override fun onDismissSucceeded() = doLaunch(entry, mode, text, uri)
+                override fun onDismissSucceeded() {
+                    if (!isFinishing && !isDestroyed && !keyguard.isKeyguardLocked) doLaunch(entry, mode, text, uri)
+                    else launchInFlight = false
+                }
+                override fun onDismissCancelled() { launchInFlight = false }
+                override fun onDismissError() { launchInFlight = false }
             })
         } else {
             doLaunch(entry, mode, text, uri)
@@ -185,23 +225,37 @@ open class AssistantChooserActivity : BaseActivity() {
 
     private fun doLaunch(entry: AssistantEntry, mode: AssistantLaunchMode, text: String?, uri: Uri? = null) {
         lifecycleScopeLaunch {
-            val prior = withContext(Dispatchers.IO) { freezeManager.freezeState(entry.packageName) }
-            if (prior != AppFreezeState.Normal) {
-                val thawed = withContext(Dispatchers.IO) {
-                    freezeManager.unfreezeForSession(entry.packageName)
-                }
-                if (!thawed) {
-                    showLaunchError(entry)
+            try {
+                val keyguard = getSystemService(KeyguardManager::class.java) ?: return@lifecycleScopeLaunch
+                if (keyguard.isKeyguardLocked || entry.packageName in agentSettings.assistantHidden.first()) {
                     return@lifecycleScopeLaunch
                 }
-                refreezeSessions.beginSession(entry.packageName, prior, reason = "assistant")
-            }
-            val started = tryLaunchIntents(entry.packageName, mode, text, uri)
-            if (started) {
-                agentSettings.recordAssistantLaunch(entry.packageName, System.currentTimeMillis())
-                finish()
-            } else {
+                val prior = withContext(Dispatchers.IO) { freezeManager.freezeState(entry.packageName) }
+                if (prior != AppFreezeState.Normal) {
+                    val thawed = withContext(Dispatchers.IO) {
+                        freezeManager.unfreezeForSession(entry.packageName)
+                    }
+                    if (!thawed) {
+                        showLaunchError(entry)
+                        return@lifecycleScopeLaunch
+                    }
+                    // Restore the prior frozen state even if the app subsequently rejects delivery.
+                    refreezeSessions.beginSession(entry.packageName, prior, reason = "assistant")
+                }
+                val started = !keyguard.isKeyguardLocked &&
+                    tryLaunchIntents(entry.packageName, mode, text, uri)
+                if (started) {
+                    agentSettings.recordAssistantLaunch(entry.packageName, System.currentTimeMillis())
+                    finish()
+                } else {
+                    showLaunchError(entry)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
                 showLaunchError(entry)
+            } finally {
+                launchInFlight = false
             }
         }
     }
@@ -219,15 +273,26 @@ open class AssistantChooserActivity : BaseActivity() {
     }
 
     /** Try the mode's fallback chain; text is attached only with explicit per-launch consent. */
-    private fun tryLaunchIntents(pkg: String, mode: AssistantLaunchMode, text: String?, uri: Uri? = null): Boolean {
+    private suspend fun tryLaunchIntents(pkg: String, mode: AssistantLaunchMode, text: String?, uri: Uri? = null): Boolean {
         if (uri != null) {
-            val send = Intent(Intent.ACTION_SEND).setPackage(pkg)
-                .setType(contentResolver.getType(uri) ?: "*/*")
-                .putExtra(Intent.EXTRA_STREAM, uri)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-            if (send.resolveActivity(packageManager) != null &&
-                runCatching { startActivity(send); true }.getOrDefault(false)
-            ) return true
+            // GET_CONTENT provides a transient content URI grant; forward only to the picked app.
+            // No launch-only fallback: opening an app without its selected file is not delivery.
+            if (uri.scheme != "content") return false
+            val mime = withContext(Dispatchers.IO) {
+                runCatching { contentResolver.getType(uri) }.getOrNull()
+            } ?: "*/*"
+            return runCatching {
+                val send = Intent(Intent.ACTION_SEND).setPackage(pkg)
+                    .setType(mime)
+                    .putExtra(Intent.EXTRA_STREAM, uri)
+                    .apply { clipData = ClipData.newRawUri(null, uri) }
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false ||
+                    send.resolveActivity(packageManager) == null
+                ) return@runCatching false
+                startActivity(send)
+                true
+            }.getOrDefault(false)
         }
         for (step in AssistantRanking.fallbackChain(mode)) {
             val intent = when (step) {
@@ -239,7 +304,6 @@ open class AssistantChooserActivity : BaseActivity() {
                             .setType("text/plain")
                             .putExtra(Intent.EXTRA_TEXT, text)
                             .takeIf { it.resolveActivity(packageManager) != null }
-                            ?: packageManager.getLaunchIntentForPackage(pkg)
                     } else {
                         packageManager.getLaunchIntentForPackage(pkg)
                     }
@@ -257,6 +321,7 @@ open class AssistantChooserActivity : BaseActivity() {
     }
 
     companion object {
+        private const val MAX_SHARED_TEXT_CHARS = 128 * 1024
         const val EXTRA_FORCE_CHOOSER = "de.mm20.launcher2.assistant.FORCE_CHOOSER"
 
         fun intent(context: android.content.Context, forceChooser: Boolean = false): Intent =
@@ -269,7 +334,7 @@ open class AssistantChooserActivity : BaseActivity() {
 /** Only in-app and system-bound voice-session code can request repeat-gesture direct launch. */
 class InternalAssistantChooserActivity : AssistantChooserActivity()
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun AssistantChooserScreen(
     sharedText: String?,
@@ -320,38 +385,39 @@ private fun AssistantChooserScreen(
     val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
             scope.launch {
-                val text = withContext(Dispatchers.IO) {
-                    runCatching {
-                        context.contentResolver.openInputStream(uri)?.bufferedReader()?.readText()
-                    }.getOrNull()
-                }
-                if (text != null) runCatching {
-                    val json = JSONObject(text)
-                    fun strings(key: String): List<String> {
-                        val arr = json.optJSONArray(key) ?: JSONArray()
-                        return List(arr.length()) { arr.optString(it) }.filter { it.isNotBlank() }
+                try {
+                    val config = withContext(Dispatchers.IO) {
+                        require(uri.scheme == "content")
+                        requireNotNull(context.contentResolver.openInputStream(uri)).use {
+                            AssistantConfigImport.read(it, context.packageName)
+                        }
                     }
-                    val modesJson = json.optJSONObject("modes") ?: JSONObject()
-                    val importedModes = modesJson.keys().asSequence()
-                        .associateWith { modesJson.optString(it) }
-                    agentSettings.importAssistantConfig(
-                        order = strings("order"), pinned = strings("pinned").toSet(),
-                        hidden = strings("hidden").toSet(), modes = importedModes,
-                        custom = strings("custom").toSet(),
-                        directLaunchLast = json.optBoolean("directLaunchLast", false),
-                    )
+                    if (context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == false) {
+                        agentSettings.importAssistantConfig(
+                            order = config.order, pinned = config.pinned, hidden = config.hidden,
+                            modes = config.modes, custom = config.custom,
+                        )
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    Toast.makeText(context, I18nR.string.hc_failed_try_again, Toast.LENGTH_SHORT).show()
                 }
             }
         }
     }
     fun handleTap(entry: AssistantEntry, mode: AssistantLaunchMode) {
+        if (context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false) return
         when (quickAction) {
             "voice" -> onLaunch(entry, AssistantLaunchMode.Voice, false)
             "text" -> { promptText = ""; textPromptFor = entry }
             "clipboard" -> {
                 val clipboard = context.getSystemService(ClipboardManager::class.java)
-                val clip = clipboard?.primaryClip?.takeIf { it.itemCount > 0 }
-                    ?.getItemAt(0)?.coerceToText(context)?.toString()
+                val clip = runCatching {
+                    // Text only: coercion can open another provider's URI and read unbounded data.
+                    clipboard?.primaryClip?.takeIf { it.itemCount > 0 }
+                        ?.getItemAt(0)?.text?.toString()
+                }.getOrNull()
                 if (clip.isNullOrBlank()) {
                     Toast.makeText(
                         context, I18nR.string.assistant_clipboard_empty, Toast.LENGTH_SHORT,
@@ -443,8 +509,8 @@ private fun AssistantChooserScreen(
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .fillMaxWidth()
                 .widthIn(max = 640.dp)
+                .fillMaxWidth()
                 .heightIn(max = sheetMaxHeight)
                 .graphicsLayer {
                     translationY = sheetOffset * size.height * 0.6f
@@ -493,9 +559,10 @@ private fun AssistantChooserScreen(
                 onValueChange = { query = it },
                 placeholder = stringResource(I18nR.string.assistant_search_hint),
             )
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 listOf(
                     "voice" to I18nR.string.assistant_quick_voice,
@@ -581,7 +648,7 @@ private fun AssistantChooserScreen(
                             recent.take(5).forEach { record ->
                                 val pkg = record.substringBefore('|')
                                 val at = record.substringAfter('|', "0").toLongOrNull() ?: 0L
-                                val entry = detected.firstOrNull { it.packageName == pkg }
+                                val entry = visible.firstOrNull { it.packageName == pkg }
                                 if (entry != null) {
                                     Row(
                                         modifier = Modifier
@@ -940,10 +1007,12 @@ private fun AssistantChooserScreen(
 }
 
 private fun scheduleWake(context: android.content.Context, entry: AssistantEntry, atEpochMs: Long) {
-    AssistantWakeReceiver.schedule(context, entry.packageName, atEpochMs)
+    val scheduled = context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == false &&
+        AssistantWakeReceiver.schedule(context, entry.packageName, atEpochMs)
     Toast.makeText(
         context,
-        context.getString(I18nR.string.assistant_wake_scheduled, entry.label),
+        if (scheduled) context.getString(I18nR.string.assistant_wake_scheduled, entry.label)
+        else context.getString(I18nR.string.hc_failed_try_again),
         Toast.LENGTH_SHORT,
     ).show()
 }

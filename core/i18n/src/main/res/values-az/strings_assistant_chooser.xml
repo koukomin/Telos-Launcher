@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Standart (15 dəq möhlət, 5 dəq boşluq)</string>
     <string name="freeze_refreeze_custom_minutes">Fərdi dəqiqələr</string>
     <string name="freeze_refreeze_apply">Tətbiq et</string>
+    <string name="assistant_quick_voice">Səs</string>
+    <string name="assistant_quick_text">Mətn</string>
+    <string name="assistant_quick_clipboard">Mübadilə buferi</string>
+    <string name="assistant_quick_photo">Foto</string>
+    <string name="assistant_quick_file">Fayl</string>
+    <string name="assistant_quick_hint">Əməliyyatı, sonra köməkçini seçin</string>
+    <string name="assistant_search_hint">Köməkçiləri axtarın</string>
+    <string name="assistant_add_custom">İstənilən tətbiqi əlavə et</string>
+    <string name="assistant_remove_custom">Fərdi qeydi sil</string>
+    <string name="assistant_recent">Son istifadə olunanlar</string>
+    <string name="assistant_wake_15">15 dəqiqəyə dondurmadan çıxar</string>
+    <string name="assistant_wake_60">1 saata dondurmadan çıxar</string>
+    <string name="assistant_wake_morning">Sabah saat 08:00-da dondurmadan çıxar</string>
+    <string name="assistant_profile_work">Aktiv saxla: İş (2 saat)</string>
+    <string name="assistant_profile_night">Aktiv saxla: Gecə (8 saat)</string>
+    <string name="assistant_export">Parametrləri ixrac et</string>
+    <string name="assistant_import">Parametrləri idxal et</string>
+    <string name="assistant_text_prompt">Göndəriləcək mətn</string>
+    <string name="assistant_clipboard_empty">Mübadilə buferi boşdur</string>
+    <string name="assistant_wake_scheduled">%1$s planlaşdırılmış vaxtda dondurmadan çıxarılacaq</string>
 </resources>

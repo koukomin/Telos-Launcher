@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Vaikimisi (15 min ajapikendust, 5 min jõudeolekut)</string>
     <string name="freeze_refreeze_custom_minutes">Valitud minutid</string>
     <string name="freeze_refreeze_apply">Rakenda</string>
+    <string name="assistant_quick_voice">Hääl</string>
+    <string name="assistant_quick_text">Tekst</string>
+    <string name="assistant_quick_clipboard">Lõikelaud</string>
+    <string name="assistant_quick_photo">Foto</string>
+    <string name="assistant_quick_file">Fail</string>
+    <string name="assistant_quick_hint">Vali toiming ja seejärel assistent</string>
+    <string name="assistant_search_hint">Otsi assistente</string>
+    <string name="assistant_add_custom">Lisa mis tahes rakendus</string>
+    <string name="assistant_remove_custom">Eemalda kohandatud kirje</string>
+    <string name="assistant_recent">Hiljutised</string>
+    <string name="assistant_wake_15">Ärata 15 min pärast</string>
+    <string name="assistant_wake_60">Ärata 1 tunni pärast</string>
+    <string name="assistant_wake_morning">Ärata homme kell 08.00</string>
+    <string name="assistant_profile_work">Hoia aktiivsena: töö (2 tundi)</string>
+    <string name="assistant_profile_night">Hoia aktiivsena: öö (8 tundi)</string>
+    <string name="assistant_export">Ekspordi seaded</string>
+    <string name="assistant_import">Impordi seaded</string>
+    <string name="assistant_text_prompt">Saadetav tekst</string>
+    <string name="assistant_clipboard_empty">Lõikelaud on tühi</string>
+    <string name="assistant_wake_scheduled">%1$s äratatakse plaanitud ajal</string>
 </resources>

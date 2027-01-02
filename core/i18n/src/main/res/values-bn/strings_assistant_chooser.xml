@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">ডিফল্ট (15 মিনিট অবকাশ, 5 মিনিট নিষ্ক্রিয়তা)</string>
     <string name="freeze_refreeze_custom_minutes">নিজস্ব মিনিট</string>
     <string name="freeze_refreeze_apply">প্রয়োগ করুন</string>
+    <string name="assistant_quick_voice">ভয়েস</string>
+    <string name="assistant_quick_text">টেক্সট</string>
+    <string name="assistant_quick_clipboard">ক্লিপবোর্ড</string>
+    <string name="assistant_quick_photo">ছবি</string>
+    <string name="assistant_quick_file">ফাইল</string>
+    <string name="assistant_quick_hint">প্রথমে একটি কাজ, তারপর একজন সহায়ক বেছে নিন</string>
+    <string name="assistant_search_hint">সহায়ক খুঁজুন</string>
+    <string name="assistant_add_custom">যেকোনো অ্যাপ যোগ করুন</string>
+    <string name="assistant_remove_custom">নিজের যোগ করা এন্ট্রি সরান</string>
+    <string name="assistant_recent">সাম্প্রতিক</string>
+    <string name="assistant_wake_15">১৫ মিনিট পরে জমাটমুক্ত করুন</string>
+    <string name="assistant_wake_60">১ ঘণ্টা পরে জমাটমুক্ত করুন</string>
+    <string name="assistant_wake_morning">আগামীকাল ০৮:০০-এ জমাটমুক্ত করুন</string>
+    <string name="assistant_profile_work">সক্রিয় রাখুন: কাজ (২ ঘণ্টা)</string>
+    <string name="assistant_profile_night">সক্রিয় রাখুন: রাত (৮ ঘণ্টা)</string>
+    <string name="assistant_export">সেটিংস রপ্তানি করুন</string>
+    <string name="assistant_import">সেটিংস আমদানি করুন</string>
+    <string name="assistant_text_prompt">পাঠানোর টেক্সট</string>
+    <string name="assistant_clipboard_empty">ক্লিপবোর্ড খালি</string>
+    <string name="assistant_wake_scheduled">%1$s নির্ধারিত সময়ে জমাটমুক্ত হবে</string>
 </resources>

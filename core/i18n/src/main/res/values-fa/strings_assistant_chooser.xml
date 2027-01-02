@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">پیش‌فرض (مهلت 15 دقیقه، بیکاری 5 دقیقه)</string>
     <string name="freeze_refreeze_custom_minutes">دقیقهٔ دلخواه</string>
     <string name="freeze_refreeze_apply">اعمال</string>
+    <string name="assistant_quick_voice">صدا</string>
+    <string name="assistant_quick_text">متن</string>
+    <string name="assistant_quick_clipboard">کلیپ‌بورد</string>
+    <string name="assistant_quick_photo">عکس</string>
+    <string name="assistant_quick_file">پرونده</string>
+    <string name="assistant_quick_hint">ابتدا یک عمل و سپس یک دستیار انتخاب کنید</string>
+    <string name="assistant_search_hint">جستجوی دستیارها</string>
+    <string name="assistant_add_custom">افزودن هر برنامه‌ای</string>
+    <string name="assistant_remove_custom">حذف مورد سفارشی</string>
+    <string name="assistant_recent">اخیر</string>
+    <string name="assistant_wake_15">رفع انجماد ۱۵ دقیقهٔ دیگر</string>
+    <string name="assistant_wake_60">رفع انجماد ۱ ساعت دیگر</string>
+    <string name="assistant_wake_morning">رفع انجماد فردا ساعت ۰۸:۰۰</string>
+    <string name="assistant_profile_work">فعال نگه داشتن: کار (۲ ساعت)</string>
+    <string name="assistant_profile_night">فعال نگه داشتن: شب (۸ ساعت)</string>
+    <string name="assistant_export">برون‌بری تنظیمات</string>
+    <string name="assistant_import">درون‌ریزی تنظیمات</string>
+    <string name="assistant_text_prompt">متن برای ارسال</string>
+    <string name="assistant_clipboard_empty">کلیپ‌بورد خالی است</string>
+    <string name="assistant_wake_scheduled">انجماد %1$s در زمان برنامه‌ریزی‌شده برطرف می‌شود</string>
 </resources>

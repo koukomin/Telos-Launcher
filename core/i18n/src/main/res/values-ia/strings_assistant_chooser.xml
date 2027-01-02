@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Predefinite (15 min de gratia, 5 min de inactivitate)</string>
     <string name="freeze_refreeze_custom_minutes">Minutas personalisate</string>
     <string name="freeze_refreeze_apply">Applicar</string>
+    <string name="assistant_quick_voice">Voce</string>
+    <string name="assistant_quick_text">Texto</string>
+    <string name="assistant_quick_clipboard">Area de transferentia</string>
+    <string name="assistant_quick_photo">Photo</string>
+    <string name="assistant_quick_file">File</string>
+    <string name="assistant_quick_hint">Selige un action e postea un assistente</string>
+    <string name="assistant_search_hint">Cercar assistentes</string>
+    <string name="assistant_add_custom">Adder qualcunque application</string>
+    <string name="assistant_remove_custom">Remover le entrata personalisate</string>
+    <string name="assistant_recent">Recente</string>
+    <string name="assistant_wake_15">Reactivar in 15 min</string>
+    <string name="assistant_wake_60">Reactivar in 1 hora</string>
+    <string name="assistant_wake_morning">Reactivar deman a 08:00</string>
+    <string name="assistant_profile_work">Mantener active: Labor (2 h)</string>
+    <string name="assistant_profile_night">Mantener active: Nocte (8 h)</string>
+    <string name="assistant_export">Exportar configuration</string>
+    <string name="assistant_import">Importar configuration</string>
+    <string name="assistant_text_prompt">Texto a inviar</string>
+    <string name="assistant_clipboard_empty">Le area de transferentia es vacue</string>
+    <string name="assistant_wake_scheduled">%1$s essera reactivate al hora programmate</string>
 </resources>

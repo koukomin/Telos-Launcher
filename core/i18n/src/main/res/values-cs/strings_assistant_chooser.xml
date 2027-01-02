@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Výchozí (15 min ochranná lhůta, 5 min nečinnost)</string>
     <string name="freeze_refreeze_custom_minutes">Vlastní počet minut</string>
     <string name="freeze_refreeze_apply">Použít</string>
+    <string name="assistant_quick_voice">Hlas</string>
+    <string name="assistant_quick_text">Text</string>
+    <string name="assistant_quick_clipboard">Schránka</string>
+    <string name="assistant_quick_photo">Fotografie</string>
+    <string name="assistant_quick_file">Soubor</string>
+    <string name="assistant_quick_hint">Vyberte akci a poté asistenta</string>
+    <string name="assistant_search_hint">Hledat asistenty</string>
+    <string name="assistant_add_custom">Přidat libovolnou aplikaci</string>
+    <string name="assistant_remove_custom">Odebrat vlastní položku</string>
+    <string name="assistant_recent">Nedávno použité</string>
+    <string name="assistant_wake_15">Probudit za 15 min</string>
+    <string name="assistant_wake_60">Probudit za 1 hodinu</string>
+    <string name="assistant_wake_morning">Probudit zítra v 08:00</string>
+    <string name="assistant_profile_work">Udržet aktivní: práce (2 h)</string>
+    <string name="assistant_profile_night">Udržet aktivní: noc (8 h)</string>
+    <string name="assistant_export">Exportovat nastavení</string>
+    <string name="assistant_import">Importovat nastavení</string>
+    <string name="assistant_text_prompt">Text k odeslání</string>
+    <string name="assistant_clipboard_empty">Schránka je prázdná</string>
+    <string name="assistant_wake_scheduled">%1$s bude probuzena v naplánovaný čas</string>
 </resources>

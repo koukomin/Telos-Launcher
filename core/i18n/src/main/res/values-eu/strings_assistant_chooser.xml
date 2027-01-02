@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Lehenetsia (15 min babes-tartea, 5 min inaktibo)</string>
     <string name="freeze_refreeze_custom_minutes">Minutu pertsonalizatuak</string>
     <string name="freeze_refreeze_apply">Aplikatu</string>
+    <string name="assistant_quick_voice">Ahotsa</string>
+    <string name="assistant_quick_text">Testua</string>
+    <string name="assistant_quick_clipboard">Arbela</string>
+    <string name="assistant_quick_photo">Argazkia</string>
+    <string name="assistant_quick_file">Fitxategia</string>
+    <string name="assistant_quick_hint">Aukeratu ekintza bat, eta gero laguntzaile bat</string>
+    <string name="assistant_search_hint">Bilatu laguntzaileak</string>
+    <string name="assistant_add_custom">Gehitu edozein aplikazio</string>
+    <string name="assistant_remove_custom">Kendu sarrera pertsonalizatua</string>
+    <string name="assistant_recent">Azkenak</string>
+    <string name="assistant_wake_15">Berraktibatu 15 min barru</string>
+    <string name="assistant_wake_60">Berraktibatu ordubete barru</string>
+    <string name="assistant_wake_morning">Berraktibatu bihar 08:00etan</string>
+    <string name="assistant_profile_work">Mantendu aktibo: Lana (2 h)</string>
+    <string name="assistant_profile_night">Mantendu aktibo: Gaua (8 h)</string>
+    <string name="assistant_export">Esportatu konfigurazioa</string>
+    <string name="assistant_import">Inportatu konfigurazioa</string>
+    <string name="assistant_text_prompt">Bidali beharreko testua</string>
+    <string name="assistant_clipboard_empty">Arbela hutsik dago</string>
+    <string name="assistant_wake_scheduled">%1$s programatutako orduan berraktibatuko da</string>
 </resources>

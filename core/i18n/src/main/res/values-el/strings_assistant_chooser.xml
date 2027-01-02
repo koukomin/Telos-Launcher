@@ -55,16 +55,16 @@
     <string name="assistant_quick_hint">Διαλέξτε ενέργεια και μετά βοηθό</string>
     <string name="assistant_search_hint">Αναζήτηση βοηθών</string>
     <string name="assistant_add_custom">Προσθήκη εφαρμογής</string>
-    <string name="assistant_remove_custom">Αφαίρεση custom</string>
+    <string name="assistant_remove_custom">Αφαίρεση προσαρμοσμένης εφαρμογής</string>
     <string name="assistant_recent">Πρόσφατα</string>
-    <string name="assistant_wake_15">Ξύπνημα σε 15′</string>
-    <string name="assistant_wake_60">Ξύπνημα σε 1 ώρα</string>
-    <string name="assistant_wake_morning">Ξύπνημα αύριο 08:00</string>
-    <string name="assistant_profile_work">Keep-alive: Δουλειά (2 ώρες)</string>
-    <string name="assistant_profile_night">Keep-alive: Νύχτα (8 ώρες)</string>
+    <string name="assistant_wake_15">Ξεπάγωμα σε 15 λεπτά</string>
+    <string name="assistant_wake_60">Ξεπάγωμα σε 1 ώρα</string>
+    <string name="assistant_wake_morning">Ξεπάγωμα αύριο στις 08:00</string>
+    <string name="assistant_profile_work">Διατήρηση ενεργού: Εργασία (2 ώρες)</string>
+    <string name="assistant_profile_night">Διατήρηση ενεργού: Νύχτα (8 ώρες)</string>
     <string name="assistant_export">Εξαγωγή ρυθμίσεων</string>
     <string name="assistant_import">Εισαγωγή ρυθμίσεων</string>
     <string name="assistant_text_prompt">Κείμενο για αποστολή</string>
     <string name="assistant_clipboard_empty">Το πρόχειρο είναι άδειο</string>
-    <string name="assistant_wake_scheduled">Το %1$s θα ξυπνήσει προγραμματισμένα</string>
+    <string name="assistant_wake_scheduled">Έχει προγραμματιστεί το ξεπάγωμα του %1$s</string>
 </resources>

@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">ברירת מחדל (15 דקות חסד, 5 דקות חוסר פעילות)</string>
     <string name="freeze_refreeze_custom_minutes">דקות מותאמות אישית</string>
     <string name="freeze_refreeze_apply">החלה</string>
+    <string name="assistant_quick_voice">קול</string>
+    <string name="assistant_quick_text">טקסט</string>
+    <string name="assistant_quick_clipboard">לוח גזירים</string>
+    <string name="assistant_quick_photo">תמונה</string>
+    <string name="assistant_quick_file">קובץ</string>
+    <string name="assistant_quick_hint">בחרו פעולה ולאחר מכן עוזר</string>
+    <string name="assistant_search_hint">חיפוש עוזרים</string>
+    <string name="assistant_add_custom">הוספת כל אפליקציה</string>
+    <string name="assistant_remove_custom">הסרת פריט מותאם אישית</string>
+    <string name="assistant_recent">אחרונים</string>
+    <string name="assistant_wake_15">ביטול ההקפאה בעוד 15 דקות</string>
+    <string name="assistant_wake_60">ביטול ההקפאה בעוד שעה</string>
+    <string name="assistant_wake_morning">ביטול ההקפאה מחר בשעה 08:00</string>
+    <string name="assistant_profile_work">שמירה על פעילות: עבודה (שעתיים)</string>
+    <string name="assistant_profile_night">שמירה על פעילות: לילה (8 שעות)</string>
+    <string name="assistant_export">ייצוא הגדרות</string>
+    <string name="assistant_import">ייבוא הגדרות</string>
+    <string name="assistant_text_prompt">טקסט לשליחה</string>
+    <string name="assistant_clipboard_empty">לוח הגזירים ריק</string>
+    <string name="assistant_wake_scheduled">ההקפאה של %1$s תבוטל במועד שנקבע</string>
 </resources>

@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">預設（15 分鐘寬限期、5 分鐘閒置）</string>
     <string name="freeze_refreeze_custom_minutes">自訂分鐘數</string>
     <string name="freeze_refreeze_apply">套用</string>
+    <string name="assistant_quick_voice">語音</string>
+    <string name="assistant_quick_text">文字</string>
+    <string name="assistant_quick_clipboard">剪貼簿</string>
+    <string name="assistant_quick_photo">照片</string>
+    <string name="assistant_quick_file">檔案</string>
+    <string name="assistant_quick_hint">先選擇動作，再選擇助理</string>
+    <string name="assistant_search_hint">搜尋助理</string>
+    <string name="assistant_add_custom">新增任意應用程式</string>
+    <string name="assistant_remove_custom">移除手動新增的應用程式</string>
+    <string name="assistant_recent">最近使用</string>
+    <string name="assistant_wake_15">15 分鐘後解除凍結</string>
+    <string name="assistant_wake_60">1 小時後解除凍結</string>
+    <string name="assistant_wake_morning">明天 08:00 解除凍結</string>
+    <string name="assistant_profile_work">保持運作：工作（2 小時）</string>
+    <string name="assistant_profile_night">保持運作：夜間（8 小時）</string>
+    <string name="assistant_export">匯出設定</string>
+    <string name="assistant_import">匯入設定</string>
+    <string name="assistant_text_prompt">要傳送的文字</string>
+    <string name="assistant_clipboard_empty">剪貼簿是空的</string>
+    <string name="assistant_wake_scheduled">%1$s 將在排定時間解除凍結</string>
 </resources>

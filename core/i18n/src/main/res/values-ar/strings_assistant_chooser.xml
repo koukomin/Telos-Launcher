@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">افتراضي (مهلة 15 دقيقة، وخمول 5 دقائق)</string>
     <string name="freeze_refreeze_custom_minutes">دقائق مخصصة</string>
     <string name="freeze_refreeze_apply">تطبيق</string>
+    <string name="assistant_quick_voice">صوت</string>
+    <string name="assistant_quick_text">نص</string>
+    <string name="assistant_quick_clipboard">الحافظة</string>
+    <string name="assistant_quick_photo">صورة</string>
+    <string name="assistant_quick_file">ملف</string>
+    <string name="assistant_quick_hint">اختر إجراءً، ثم اختر مساعدًا</string>
+    <string name="assistant_search_hint">البحث عن المساعدين</string>
+    <string name="assistant_add_custom">إضافة أي تطبيق</string>
+    <string name="assistant_remove_custom">إزالة العنصر المخصص</string>
+    <string name="assistant_recent">المستخدمة مؤخرًا</string>
+    <string name="assistant_wake_15">فك التجميد بعد 15 دقيقة</string>
+    <string name="assistant_wake_60">فك التجميد بعد ساعة</string>
+    <string name="assistant_wake_morning">فك التجميد غدًا الساعة 08:00</string>
+    <string name="assistant_profile_work">إبقاء نشطًا: العمل (ساعتان)</string>
+    <string name="assistant_profile_night">إبقاء نشطًا: الليل (8 ساعات)</string>
+    <string name="assistant_export">تصدير الإعدادات</string>
+    <string name="assistant_import">استيراد الإعدادات</string>
+    <string name="assistant_text_prompt">النص المراد إرساله</string>
+    <string name="assistant_clipboard_empty">الحافظة فارغة</string>
+    <string name="assistant_wake_scheduled">سيُفك تجميد %1$s في الموعد المحدد</string>
 </resources>

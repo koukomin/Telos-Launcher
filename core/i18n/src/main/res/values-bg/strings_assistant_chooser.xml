@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">По подразбиране (15 мин отсрочка, 5 мин неактивност)</string>
     <string name="freeze_refreeze_custom_minutes">Персонализирани минути</string>
     <string name="freeze_refreeze_apply">Прилагане</string>
+    <string name="assistant_quick_voice">Глас</string>
+    <string name="assistant_quick_text">Текст</string>
+    <string name="assistant_quick_clipboard">Клипборд</string>
+    <string name="assistant_quick_photo">Снимка</string>
+    <string name="assistant_quick_file">Файл</string>
+    <string name="assistant_quick_hint">Изберете действие, след това асистент</string>
+    <string name="assistant_search_hint">Търсене на асистенти</string>
+    <string name="assistant_add_custom">Добавяне на произволно приложение</string>
+    <string name="assistant_remove_custom">Премахване на добавеното приложение</string>
+    <string name="assistant_recent">Скорошни</string>
+    <string name="assistant_wake_15">Размразяване след 15 мин</string>
+    <string name="assistant_wake_60">Размразяване след 1 час</string>
+    <string name="assistant_wake_morning">Размразяване утре в 08:00</string>
+    <string name="assistant_profile_work">Поддържане на активност: работа (2 ч)</string>
+    <string name="assistant_profile_night">Поддържане на активност: нощ (8 ч)</string>
+    <string name="assistant_export">Експортиране на настройки</string>
+    <string name="assistant_import">Импортиране на настройки</string>
+    <string name="assistant_text_prompt">Текст за изпращане</string>
+    <string name="assistant_clipboard_empty">Клипбордът е празен</string>
+    <string name="assistant_wake_scheduled">Приложението %1$s ще бъде размразено в планирания час</string>
 </resources>

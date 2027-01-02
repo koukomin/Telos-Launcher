@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Réamhshocrú (15 nóiméad cairde, 5 nóiméad díomhaointis)</string>
     <string name="freeze_refreeze_custom_minutes">Nóiméid shaincheaptha</string>
     <string name="freeze_refreeze_apply">Cuir i bhfeidhm</string>
+    <string name="assistant_quick_voice">Guth</string>
+    <string name="assistant_quick_text">Téacs</string>
+    <string name="assistant_quick_clipboard">Gearrthaisce</string>
+    <string name="assistant_quick_photo">Grianghraf</string>
+    <string name="assistant_quick_file">Comhad</string>
+    <string name="assistant_quick_hint">Roghnaigh gníomh agus ansin cúntóir</string>
+    <string name="assistant_search_hint">Cuardaigh cúntóirí</string>
+    <string name="assistant_add_custom">Cuir aip ar bith leis</string>
+    <string name="assistant_remove_custom">Bain iontráil shaincheaptha</string>
+    <string name="assistant_recent">Le déanaí</string>
+    <string name="assistant_wake_15">Múscail i gceann 15 nóiméad</string>
+    <string name="assistant_wake_60">Múscail i gceann uair an chloig</string>
+    <string name="assistant_wake_morning">Múscail amárach ag 08:00</string>
+    <string name="assistant_profile_work">Coinnigh gníomhach: obair (2 uair an chloig)</string>
+    <string name="assistant_profile_night">Coinnigh gníomhach: oíche (8 n-uaire an chloig)</string>
+    <string name="assistant_export">Easpórtáil socruithe</string>
+    <string name="assistant_import">Iompórtáil socruithe</string>
+    <string name="assistant_text_prompt">Téacs le seoladh</string>
+    <string name="assistant_clipboard_empty">Tá an ghearrthaisce folamh</string>
+    <string name="assistant_wake_scheduled">Músclófar %1$s ag an am sceidealaithe</string>
 </resources>

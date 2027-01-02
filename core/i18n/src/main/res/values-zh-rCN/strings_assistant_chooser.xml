@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">默认（15 分钟宽限期、5 分钟闲置）</string>
     <string name="freeze_refreeze_custom_minutes">自定义分钟数</string>
     <string name="freeze_refreeze_apply">应用</string>
+    <string name="assistant_quick_voice">语音</string>
+    <string name="assistant_quick_text">文本</string>
+    <string name="assistant_quick_clipboard">剪贴板</string>
+    <string name="assistant_quick_photo">照片</string>
+    <string name="assistant_quick_file">文件</string>
+    <string name="assistant_quick_hint">先选择操作，再选择助理</string>
+    <string name="assistant_search_hint">搜索助理</string>
+    <string name="assistant_add_custom">添加任意应用</string>
+    <string name="assistant_remove_custom">移除手动添加的应用</string>
+    <string name="assistant_recent">最近使用</string>
+    <string name="assistant_wake_15">15 分钟后解冻</string>
+    <string name="assistant_wake_60">1 小时后解冻</string>
+    <string name="assistant_wake_morning">明天 08:00 解冻</string>
+    <string name="assistant_profile_work">保持运行：工作（2 小时）</string>
+    <string name="assistant_profile_night">保持运行：夜间（8 小时）</string>
+    <string name="assistant_export">导出配置</string>
+    <string name="assistant_import">导入配置</string>
+    <string name="assistant_text_prompt">要发送的文本</string>
+    <string name="assistant_clipboard_empty">剪贴板为空</string>
+    <string name="assistant_wake_scheduled">%1$s 将在预定时间解冻</string>
 </resources>

@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Privzeto (15 min odloga, 5 min nedejavnosti)</string>
     <string name="freeze_refreeze_custom_minutes">Minute po meri</string>
     <string name="freeze_refreeze_apply">Uporabi</string>
+    <string name="assistant_quick_voice">Glas</string>
+    <string name="assistant_quick_text">Besedilo</string>
+    <string name="assistant_quick_clipboard">Odložišče</string>
+    <string name="assistant_quick_photo">Fotografija</string>
+    <string name="assistant_quick_file">Datoteka</string>
+    <string name="assistant_quick_hint">Izberite dejanje in nato pomočnika</string>
+    <string name="assistant_search_hint">Poiščite pomočnike</string>
+    <string name="assistant_add_custom">Dodaj poljubno aplikacijo</string>
+    <string name="assistant_remove_custom">Odstrani ročno dodano aplikacijo</string>
+    <string name="assistant_recent">Nedavno</string>
+    <string name="assistant_wake_15">Odmrzni čez 15 min</string>
+    <string name="assistant_wake_60">Odmrzni čez 1 uro</string>
+    <string name="assistant_wake_morning">Odmrzni jutri ob 08:00</string>
+    <string name="assistant_profile_work">Ohranjanje aktivnosti: delo (2 h)</string>
+    <string name="assistant_profile_night">Ohranjanje aktivnosti: noč (8 h)</string>
+    <string name="assistant_export">Izvozi nastavitve</string>
+    <string name="assistant_import">Uvozi nastavitve</string>
+    <string name="assistant_text_prompt">Besedilo za pošiljanje</string>
+    <string name="assistant_clipboard_empty">Odložišče je prazno</string>
+    <string name="assistant_wake_scheduled">Aplikacija %1$s se bo odmrznila ob načrtovanem času</string>
 </resources>
