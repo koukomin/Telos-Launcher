@@ -3,7 +3,6 @@
     <string name="sysui_b_tab_home">Home</string>
     <string name="sysui_b_tab_tweaks">Modifiche</string>
     <string name="sysui_b_tab_security">Sicurezza</string>
-    <string name="sysui_b_tab_shizuku">Shizuku</string>
     <string name="sysui_b_tab_battery">Batteria</string>
     <string name="sysui_b_tab_watchdog">Monitoraggio</string>
     <string name="sysui_b_shizuku_off">Shizuku è disattivato</string>

@@ -6,7 +6,6 @@
     <string name="all2_calc_units_unavailable">Αυτός ο μετατροπέας δεν είναι διαθέσιμος αυτή τη στιγμή.</string>
     <string name="all2_calc_vat_rate_invalid">Δώσε συντελεστή ΦΠΑ από 0 έως 1000.</string>
     <string name="all2_weather_noaa_nws">NOAA · Ειδοποιήσεις National Weather Service</string>
-    <string name="all2_weather_noaa_nhc">NOAA · National Hurricane Center</string>
     <string name="all2_weather_nws_title">Ειδοποιήσεις National Weather Service</string>
     <string name="all2_weather_advisories_failed">Δεν φορτώθηκαν οι ειδοποιήσεις. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</string>
     <string name="all2_weather_breezy_missing">Το Breezy Weather δεν είναι εγκατεστημένο, οπότε οι ρυθμίσεις τοποθεσίας του δεν ανοίγουν.</string>

@@ -47,12 +47,8 @@
     <string name="cfit_desktop_notif_dismiss">Απόρριψη ειδοποίησης: %1$s</string>
     <string name="cfit_desktop_theme_title">Θέμα επιφάνειας εργασίας &amp; διαχείριση παραθύρων</string>
     <string name="cfit_desktop_theme_tab_decorations">Διακοσμήσεις παραθύρων</string>
-    <string name="cfit_desktop_theme_tab_cursors">Sweet cursors</string>
     <string name="cfit_desktop_theme_presets">Προεπιλογές Klassy &amp; SierraBreeze</string>
     <string name="cfit_desktop_theme_button_style">Στυλ &amp; θέση κουμπιών</string>
-    <string name="cfit_desktop_theme_style_macos">macOS traffic</string>
-    <string name="cfit_desktop_theme_style_breeze">Breeze blend</string>
-    <string name="cfit_desktop_theme_style_klassy">Klassy outline</string>
     <string name="cfit_desktop_theme_style_icon_only">Μόνο εικονίδια</string>
     <string name="cfit_desktop_theme_button_side">Πλευρά κουμπιών (αριστερά / δεξιά)</string>
     <string name="cfit_desktop_theme_left">Αριστερά</string>

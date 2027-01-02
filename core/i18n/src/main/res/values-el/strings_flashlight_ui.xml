@@ -31,7 +31,6 @@
     <string name="flashlight_mode_morse_desc">Αποστολή μηνύματος σε κώδικα Μορς</string>
     <string name="flashlight_mode_siren">Σειρήνα</string>
     <string name="flashlight_mode_siren_desc">Φως και ήχος έκτακτης ανάγκης</string>
-    <string name="flashlight_mode_sos">SOS</string>
     <string name="flashlight_mode_sos_desc">Επανάληψη σήματος SOS</string>
     <string name="flashlight_active_strobe">Οι αναλαμπές είναι ενεργές</string>
     <string name="flashlight_active_morse">Αναπαραγωγή Μορς</string>
