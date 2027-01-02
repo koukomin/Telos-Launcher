@@ -484,17 +484,6 @@ private fun TvFavoritesBody(
                 )
             }
         }
-        val recentsNotFavorite = recents.distinctBy { it.id }.filter { it.id !in favoriteIds }
-        if (recentsNotFavorite.isNotEmpty()) {
-            header("h:rec", { stringResource(I18nR.string.au12_tvui_shelf_recents) })
-            items(recentsNotFavorite, key = { "rec:" + it.id }) { ch ->
-                TvChannelCard(
-                    ch, playing = ch.id == playingId, favorite = ch.id in favoriteIds,
-                    reduceAnimations = reduceAnimations, actions = actionsFor(ch),
-                    onClick = { vm.play(ch, recents) },
-                )
-            }
-        }
         if (custom.isNotEmpty()) {
             header("h:cus", { stringResource(I18nR.string.au12_tvui_shelf_custom) })
             items(custom.distinctBy { it.id }, key = { "cus:" + it.id }) { ch ->
