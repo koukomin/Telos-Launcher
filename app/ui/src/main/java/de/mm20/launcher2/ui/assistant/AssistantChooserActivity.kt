@@ -1,6 +1,11 @@
 package de.mm20.launcher2.ui.assistant
 
 import android.app.KeyguardManager
+import android.content.ClipboardManager
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
@@ -38,6 +43,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -81,6 +91,8 @@ import de.mm20.launcher2.preferences.ui.AgentSettings
 import de.mm20.launcher2.preferences.ui.PerformanceSettings
 import de.mm20.launcher2.ui.base.BaseActivity
 import de.mm20.launcher2.ui.base.ProvideSettings
+import de.mm20.launcher2.ui.component.TelosSearchBar
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.ui.component.frostedGlass
 import de.mm20.launcher2.ui.overlays.OverlayHost
@@ -92,7 +104,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.android.ext.android.inject
+import org.json.JSONArray
+import org.json.JSONObject
 import org.koin.compose.koinInject
+import java.text.DateFormat
+import java.util.Calendar
+import java.util.Date
 
 
 /**
@@ -128,6 +145,9 @@ open class AssistantChooserActivity : BaseActivity() {
                             onLaunch = { entry, mode, includeText ->
                                 launchAssistant(entry, mode, if (includeText) sharedText else null)
                             },
+                            onQuickSend = { entry, text, uri ->
+                                launchAssistant(entry, AssistantLaunchMode.App, text, uri)
+                            },
                             onTelosSearch = {
                                 startActivity(
                                     Intent().setComponent(
@@ -151,19 +171,19 @@ open class AssistantChooserActivity : BaseActivity() {
         return text?.takeIf { it.isNotBlank() }
     }
 
-    private fun launchAssistant(entry: AssistantEntry, mode: AssistantLaunchMode, text: String?) {
+    private fun launchAssistant(entry: AssistantEntry, mode: AssistantLaunchMode, text: String?, uri: Uri? = null) {
         val keyguard = getSystemService(KeyguardManager::class.java)
         if (keyguard?.isKeyguardLocked == true) {
             // Chooser may show over the lock screen; the assistant itself may not launch locked.
             keyguard.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
-                override fun onDismissSucceeded() = doLaunch(entry, mode, text)
+                override fun onDismissSucceeded() = doLaunch(entry, mode, text, uri)
             })
         } else {
-            doLaunch(entry, mode, text)
+            doLaunch(entry, mode, text, uri)
         }
     }
 
-    private fun doLaunch(entry: AssistantEntry, mode: AssistantLaunchMode, text: String?) {
+    private fun doLaunch(entry: AssistantEntry, mode: AssistantLaunchMode, text: String?, uri: Uri? = null) {
         lifecycleScopeLaunch {
             val prior = withContext(Dispatchers.IO) { freezeManager.freezeState(entry.packageName) }
             if (prior != AppFreezeState.Normal) {
@@ -176,7 +196,7 @@ open class AssistantChooserActivity : BaseActivity() {
                 }
                 refreezeSessions.beginSession(entry.packageName, prior, reason = "assistant")
             }
-            val started = tryLaunchIntents(entry.packageName, mode, text)
+            val started = tryLaunchIntents(entry.packageName, mode, text, uri)
             if (started) {
                 agentSettings.recordAssistantLaunch(entry.packageName, System.currentTimeMillis())
                 finish()
@@ -199,7 +219,16 @@ open class AssistantChooserActivity : BaseActivity() {
     }
 
     /** Try the mode's fallback chain; text is attached only with explicit per-launch consent. */
-    private fun tryLaunchIntents(pkg: String, mode: AssistantLaunchMode, text: String?): Boolean {
+    private fun tryLaunchIntents(pkg: String, mode: AssistantLaunchMode, text: String?, uri: Uri? = null): Boolean {
+        if (uri != null) {
+            val send = Intent(Intent.ACTION_SEND).setPackage(pkg)
+                .setType(contentResolver.getType(uri) ?: "*/*")
+                .putExtra(Intent.EXTRA_STREAM, uri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (send.resolveActivity(packageManager) != null &&
+                runCatching { startActivity(send); true }.getOrDefault(false)
+            ) return true
+        }
         for (step in AssistantRanking.fallbackChain(mode)) {
             val intent = when (step) {
                 AssistantLaunchMode.Voice -> Intent(Intent.ACTION_VOICE_COMMAND).setPackage(pkg)
@@ -250,6 +279,7 @@ private fun AssistantChooserScreen(
     freezeManager: FreezeManager,
     refreezeSessions: RefreezeSessionManager,
     onLaunch: (AssistantEntry, AssistantLaunchMode, Boolean) -> Unit,
+    onQuickSend: (AssistantEntry, String?, Uri?) -> Unit,
     onTelosSearch: () -> Unit,
     onClose: () -> Unit,
 ) {
@@ -271,10 +301,77 @@ private fun AssistantChooserScreen(
     val order by agentSettings.assistantOrder.collectAsStateWithLifecycle(emptyList())
     val modes by agentSettings.assistantLaunchModes.collectAsStateWithLifecycle(emptyMap())
     val sessions by freezeSettings.refreezeSessions.collectAsStateWithLifecycle(emptyMap())
+    val custom by agentSettings.assistantCustomPackages.collectAsStateWithLifecycle(emptySet())
+    val counts by agentSettings.assistantLaunchCounts.collectAsStateWithLifecycle(emptyMap())
+    val recent by agentSettings.assistantRecentLaunches.collectAsStateWithLifecycle(emptyList())
+    val directLast by agentSettings.assistantDirectLaunchLast.collectAsStateWithLifecycle(false)
+    var query by remember { mutableStateOf("") }
+    var quickAction by remember { mutableStateOf<String?>(null) }
+    var textPromptFor by remember { mutableStateOf<AssistantEntry?>(null) }
+    var promptText by remember { mutableStateOf("") }
+    var showAddCustom by remember { mutableStateOf(false) }
+    var launchable by remember { mutableStateOf<List<AssistantEntry>>(emptyList()) }
+    var pendingFileFor by remember { mutableStateOf<AssistantEntry?>(null) }
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        val entry = pendingFileFor
+        pendingFileFor = null
+        if (uri != null && entry != null) onQuickSend(entry, null, uri)
+    }
+    val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val text = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)?.bufferedReader()?.readText()
+                    }.getOrNull()
+                }
+                if (text != null) runCatching {
+                    val json = JSONObject(text)
+                    fun strings(key: String): List<String> {
+                        val arr = json.optJSONArray(key) ?: JSONArray()
+                        return List(arr.length()) { arr.optString(it) }.filter { it.isNotBlank() }
+                    }
+                    val modesJson = json.optJSONObject("modes") ?: JSONObject()
+                    val importedModes = modesJson.keys().asSequence()
+                        .associateWith { modesJson.optString(it) }
+                    agentSettings.importAssistantConfig(
+                        order = strings("order"), pinned = strings("pinned").toSet(),
+                        hidden = strings("hidden").toSet(), modes = importedModes,
+                        custom = strings("custom").toSet(),
+                        directLaunchLast = json.optBoolean("directLaunchLast", false),
+                    )
+                }
+            }
+        }
+    }
+    fun handleTap(entry: AssistantEntry, mode: AssistantLaunchMode) {
+        when (quickAction) {
+            "voice" -> onLaunch(entry, AssistantLaunchMode.Voice, false)
+            "text" -> { promptText = ""; textPromptFor = entry }
+            "clipboard" -> {
+                val clipboard = context.getSystemService(ClipboardManager::class.java)
+                val clip = clipboard?.primaryClip?.takeIf { it.itemCount > 0 }
+                    ?.getItemAt(0)?.coerceToText(context)?.toString()
+                if (clip.isNullOrBlank()) {
+                    Toast.makeText(
+                        context, I18nR.string.assistant_clipboard_empty, Toast.LENGTH_SHORT,
+                    ).show()
+                } else {
+                    onQuickSend(entry, clip, null)
+                }
+            }
+            "photo" -> { pendingFileFor = entry; filePicker.launch("image/*") }
+            "file" -> { pendingFileFor = entry; filePicker.launch("*/*") }
+            else -> onLaunch(entry, mode, includeText)
+        }
+    }
 
     LaunchedEffect(Unit) {
         detected = withContext(Dispatchers.IO) {
-            AssistantDetection.detect(context) { pkg -> freezeManager.freezeState(pkg).name }
+            val customNow = agentSettings.assistantCustomPackages.first()
+            AssistantDetection.detect(context, customNow) { pkg ->
+                freezeManager.freezeState(pkg).name
+            }
         }
         loaded = true
         if (!forceChooser && sharedText == null) {
@@ -297,8 +394,21 @@ private fun AssistantChooserScreen(
         AssistantRanking.rank(detected, context.packageName, lastPackage, pinned, hidden, order)
     }
     val hiddenEntries = remember(detected, hidden) { detected.filter { it.packageName in hidden } }
-    val hero = visible.firstOrNull { it.packageName == lastPackage }
-    val rest = if (hero != null) visible.filter { it.packageName != hero.packageName } else visible
+    LaunchedEffect(custom, loaded) {
+        if (loaded) {
+            detected = withContext(Dispatchers.IO) {
+                AssistantDetection.detect(context, custom) { pkg ->
+                    freezeManager.freezeState(pkg).name
+                }
+            }
+        }
+    }
+    val filtered = if (query.isBlank()) visible else visible.filter {
+        it.label.contains(query, ignoreCase = true) ||
+            it.packageName.contains(query, ignoreCase = true)
+    }
+    val hero = filtered.firstOrNull { it.packageName == lastPackage }
+    val rest = if (hero != null) filtered.filter { it.packageName != hero.packageName } else filtered
 
     // Entrance: scrim fades in, sheet springs up; reduced motion gets a plain fade.
     var entered by remember { mutableStateOf(false) }
@@ -378,6 +488,37 @@ private fun AssistantChooserScreen(
                     Text("✕", style = MaterialTheme.typography.titleMedium)
                 }
             }
+            TelosSearchBar(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = stringResource(I18nR.string.assistant_search_hint),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                listOf(
+                    "voice" to I18nR.string.assistant_quick_voice,
+                    "text" to I18nR.string.assistant_quick_text,
+                    "clipboard" to I18nR.string.assistant_quick_clipboard,
+                    "photo" to I18nR.string.assistant_quick_photo,
+                    "file" to I18nR.string.assistant_quick_file,
+                ).forEach { (id, labelRes) ->
+                    FilterChip(
+                        selected = quickAction == id,
+                        onClick = { quickAction = if (quickAction == id) null else id },
+                        label = { Text(stringResource(labelRes), maxLines = 1) },
+                    )
+                }
+            }
+            if (quickAction != null) {
+                Text(
+                    stringResource(I18nR.string.assistant_quick_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
             LazyColumn(
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(top = 4.dp, bottom = 20.dp),
@@ -429,6 +570,50 @@ private fun AssistantChooserScreen(
                         )
                     }
                 }
+                if (recent.isNotEmpty() && query.isBlank()) {
+                    item(key = "recent") {
+                        Column {
+                            Text(
+                                stringResource(I18nR.string.assistant_recent),
+                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
+                            )
+                            recent.take(5).forEach { record ->
+                                val pkg = record.substringBefore('|')
+                                val at = record.substringAfter('|', "0").toLongOrNull() ?: 0L
+                                val entry = detected.firstOrNull { it.packageName == pkg }
+                                if (entry != null) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable(role = Role.Button) {
+                                                handleTap(
+                                                    entry,
+                                                    AssistantLaunchMode.fromId(modes[pkg]),
+                                                )
+                                            }
+                                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            entry.label,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        Text(
+                                            DateFormat.getTimeInstance(DateFormat.SHORT)
+                                                .format(Date(at)),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 if (hero != null) {
                     item(key = "hero-${hero.packageName}") {
                         AssistantRow(
@@ -439,9 +624,16 @@ private fun AssistantChooserScreen(
                             mode = AssistantLaunchMode.fromId(modes[hero.packageName]),
                             index = 0,
                             reduceMotion = reduceMotion,
+                            count = counts[hero.packageName] ?: 0,
+                            isCustom = hero.packageName in custom,
                             onLaunch = {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onLaunch(hero, AssistantLaunchMode.fromId(modes[hero.packageName]), includeText)
+                                handleTap(hero, AssistantLaunchMode.fromId(modes[hero.packageName]))
+                            },
+                            onRemoveCustom = { agentSettings.setAssistantCustom(hero.packageName, false) },
+                            onWake = { at -> scheduleWake(context, hero, at) },
+                            onProfile = { minutes ->
+                                freezeSettings.setRefreezeGraceMinutes(hero.packageName, minutes)
                             },
                             onTogglePin = {
                                 agentSettings.setAssistantPinned(hero.packageName, hero.packageName !in pinned)
@@ -471,9 +663,16 @@ private fun AssistantChooserScreen(
                         mode = mode,
                         index = index + 1,
                         reduceMotion = reduceMotion,
+                        count = counts[entry.packageName] ?: 0,
+                        isCustom = entry.packageName in custom,
                         onLaunch = {
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            onLaunch(entry, mode, includeText)
+                            handleTap(entry, mode)
+                        },
+                        onRemoveCustom = { agentSettings.setAssistantCustom(entry.packageName, false) },
+                        onWake = { at -> scheduleWake(context, entry, at) },
+                        onProfile = { minutes ->
+                            freezeSettings.setRefreezeGraceMinutes(entry.packageName, minutes)
                         },
                         onTogglePin = {
                             agentSettings.setAssistantPinned(entry.packageName, entry.packageName !in pinned)
@@ -488,6 +687,48 @@ private fun AssistantChooserScreen(
                         },
                         onHide = { agentSettings.setAssistantHidden(entry.packageName, true) },
                     )
+                }
+                item(key = "footer-actions") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton(onClick = {
+                            showAddCustom = true
+                            scope.launch {
+                                launchable = withContext(Dispatchers.IO) {
+                                    AssistantDetection.launchableApps(context)
+                                }
+                            }
+                        }) { Text(stringResource(I18nR.string.assistant_add_custom)) }
+                        TextButton(onClick = {
+                            val json = JSONObject()
+                                .put("order", JSONArray(order))
+                                .put("pinned", JSONArray(pinned.toList()))
+                                .put("hidden", JSONArray(hidden.toList()))
+                                .put("custom", JSONArray(custom.toList()))
+                                .put("modes", JSONObject(modes))
+                                .put("directLaunchLast", directLast)
+                            val send = Intent(Intent.ACTION_SEND)
+                                .setType("application/json")
+                                .putExtra(Intent.EXTRA_TEXT, json.toString(2))
+                            context.startActivity(Intent.createChooser(send, null))
+                        }) { Text(stringResource(I18nR.string.assistant_export)) }
+                        TextButton(onClick = { importPicker.launch("*/*") }) {
+                            Text(stringResource(I18nR.string.assistant_import))
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResource(I18nR.string.preference_assistant_direct_launch),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Switch(
+                            checked = directLast,
+                            onCheckedChange = { agentSettings.setAssistantDirectLaunchLast(it) },
+                        )
+                    }
                 }
                 item(key = "telos-search") {
                     Surface(
@@ -618,6 +859,93 @@ private fun AssistantChooserScreen(
             }
         }
     }
+
+    textPromptFor?.let { entry ->
+        TelosDialog(
+            onDismissRequest = { textPromptFor = null },
+            title = { Text(stringResource(I18nR.string.assistant_text_prompt)) },
+            text = {
+                OutlinedTextField(
+                    value = promptText,
+                    onValueChange = { promptText = it },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = promptText.isNotBlank(),
+                    onClick = {
+                        val text = promptText
+                        textPromptFor = null
+                        onQuickSend(entry, text, null)
+                    },
+                ) { Text(entry.label) }
+            },
+            dismissButton = {
+                TextButton(onClick = { textPromptFor = null }) { Text("✕") }
+            },
+        )
+    }
+    if (showAddCustom) {
+        var addQuery by remember { mutableStateOf("") }
+        TelosDialog(
+            onDismissRequest = { showAddCustom = false },
+            title = { Text(stringResource(I18nR.string.assistant_add_custom)) },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = addQuery,
+                        onValueChange = { addQuery = it },
+                        placeholder = { Text(stringResource(I18nR.string.assistant_search_hint)) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
+                        itemsIndexed(
+                            launchable.filter {
+                                addQuery.isBlank() ||
+                                    it.label.contains(addQuery, ignoreCase = true)
+                            }.take(60),
+                            key = { _, it -> it.packageName },
+                        ) { _, app ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(role = Role.Button) {
+                                        agentSettings.setAssistantCustom(app.packageName, true)
+                                        showAddCustom = false
+                                    }
+                                    .padding(vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    app.label,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                if (app.packageName in custom) {
+                                    Text("✓", color = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showAddCustom = false }) { Text("✕") }
+            },
+        )
+    }
+}
+
+private fun scheduleWake(context: android.content.Context, entry: AssistantEntry, atEpochMs: Long) {
+    AssistantWakeReceiver.schedule(context, entry.packageName, atEpochMs)
+    Toast.makeText(
+        context,
+        context.getString(I18nR.string.assistant_wake_scheduled, entry.label),
+        Toast.LENGTH_SHORT,
+    ).show()
 }
 
 private fun nextMode(mode: AssistantLaunchMode): AssistantLaunchMode = when (mode) {
@@ -635,7 +963,12 @@ private fun AssistantRow(
     mode: AssistantLaunchMode,
     index: Int,
     reduceMotion: Boolean,
+    count: Int = 0,
+    isCustom: Boolean = false,
     onLaunch: () -> Unit,
+    onRemoveCustom: () -> Unit = {},
+    onWake: (Long) -> Unit = {},
+    onProfile: (Int) -> Unit = {},
     onTogglePin: () -> Unit,
     onMove: (Int) -> Unit,
     onCycleMode: () -> Unit,
@@ -675,6 +1008,51 @@ private fun AssistantRow(
     val lastLabel = if (lastUsed) stringResource(I18nR.string.assistant_last_used) else null
     val description = listOfNotNull(entry.label, lastLabel, frozenLabel).joinToString(", ")
 
+    val swipeState = rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            when (value) {
+                SwipeToDismissBoxValue.StartToEnd -> onTogglePin()
+                SwipeToDismissBoxValue.EndToStart -> onHide()
+                SwipeToDismissBoxValue.Settled -> Unit
+            }
+            false
+        },
+    )
+    SwipeToDismissBox(
+        state = swipeState,
+        backgroundContent = {
+            val direction = swipeState.dismissDirection
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(
+                        if (direction == SwipeToDismissBoxValue.StartToEnd) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.errorContainer
+                        },
+                    )
+                    .padding(horizontal = 20.dp),
+                contentAlignment = if (direction == SwipeToDismissBoxValue.StartToEnd) {
+                    Alignment.CenterStart
+                } else {
+                    Alignment.CenterEnd
+                },
+            ) {
+                Text(
+                    stringResource(
+                        if (direction == SwipeToDismissBoxValue.StartToEnd) {
+                            if (pinned) I18nR.string.assistant_unpin else I18nR.string.assistant_pin
+                        } else {
+                            I18nR.string.assistant_hide
+                        },
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        },
+    ) {
     Surface(
         shape = RoundedCornerShape(if (hero) 24.dp else 20.dp),
         color = if (hero) {
@@ -736,6 +1114,9 @@ private fun AssistantRow(
                 ) {
                     if (lastLabel != null) {
                         ChooserPill(lastLabel, hero)
+                    }
+                    if (count > 0) {
+                        ChooserPill("×$count", hero)
                     }
                     if (pinned) {
                         ChooserPill(stringResource(I18nR.string.assistant_pin), hero)
@@ -801,12 +1182,54 @@ private fun AssistantRow(
                         onClick = { menuOpen = false; onCycleMode() },
                     )
                     DropdownMenuItem(
+                        text = { Text(stringResource(I18nR.string.assistant_wake_15)) },
+                        onClick = {
+                            menuOpen = false
+                            onWake(System.currentTimeMillis() + 15 * 60_000L)
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(I18nR.string.assistant_wake_60)) },
+                        onClick = {
+                            menuOpen = false
+                            onWake(System.currentTimeMillis() + 60 * 60_000L)
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(I18nR.string.assistant_wake_morning)) },
+                        onClick = {
+                            menuOpen = false
+                            val cal = Calendar.getInstance().apply {
+                                add(Calendar.DAY_OF_YEAR, 1)
+                                set(Calendar.HOUR_OF_DAY, 8)
+                                set(Calendar.MINUTE, 0)
+                                set(Calendar.SECOND, 0)
+                            }
+                            onWake(cal.timeInMillis)
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(I18nR.string.assistant_profile_work)) },
+                        onClick = { menuOpen = false; onProfile(120) },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(I18nR.string.assistant_profile_night)) },
+                        onClick = { menuOpen = false; onProfile(480) },
+                    )
+                    if (isCustom) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(I18nR.string.assistant_remove_custom)) },
+                            onClick = { menuOpen = false; onRemoveCustom() },
+                        )
+                    }
+                    DropdownMenuItem(
                         text = { Text(stringResource(I18nR.string.assistant_hide)) },
                         onClick = { menuOpen = false; onHide() },
                     )
                 }
             }
         }
+    }
     }
 }
 

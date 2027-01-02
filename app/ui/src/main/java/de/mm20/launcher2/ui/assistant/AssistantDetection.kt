@@ -103,7 +103,7 @@ object AssistantDetection {
     private const val FLAGS =
         PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_UNINSTALLED_PACKAGES
 
-    fun detect(context: Context, freezeStateOf: (String) -> String): List<AssistantEntry> {
+    fun detect(context: Context, custom: Set<String> = emptySet(), freezeStateOf: (String) -> String): List<AssistantEntry> {
         val pm = context.packageManager
         val capable = linkedSetOf<String>()
         runCatching {
@@ -116,7 +116,7 @@ object AssistantDetection {
             ).forEach { capable += it.serviceInfo.packageName }
         }
         val catalog = AgentCatalog.all.flatMap { it.packages }
-        val packages = (capable + catalog).distinct()
+        val packages = (capable + catalog + custom).distinct()
         return packages.mapNotNull { pkg ->
             val info = runCatching { pm.getApplicationInfo(pkg, FLAGS) }.getOrNull() ?: return@mapNotNull null
             if (info.flags and ApplicationInfo.FLAG_INSTALLED == 0) return@mapNotNull null
@@ -127,6 +127,24 @@ object AssistantDetection {
                 freezeState = freezeStateOf(pkg),
             )
         }
+    }
+
+    /** Launchable installed apps, for adding any app as a custom assistant entry. */
+    fun launchableApps(context: Context): List<AssistantEntry> {
+        val pm = context.packageManager
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        return runCatching { pm.queryIntentActivities(intent, FLAGS) }.getOrDefault(emptyList())
+            .map { it.activityInfo.packageName }.distinct()
+            .filter { it != context.packageName }
+            .mapNotNull { pkg ->
+                val info = runCatching { pm.getApplicationInfo(pkg, FLAGS) }.getOrNull()
+                    ?: return@mapNotNull null
+                AssistantEntry(
+                    packageName = pkg,
+                    label = runCatching { info.loadLabel(pm).toString() }.getOrDefault(pkg),
+                    assistantCapable = false,
+                )
+            }.sortedBy { it.label.lowercase() }
     }
 
     fun icon(context: Context, packageName: String): Drawable? = runCatching {
