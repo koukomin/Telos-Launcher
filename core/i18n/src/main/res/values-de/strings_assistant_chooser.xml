@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Standard (15 Min. Schonfrist, 5 Min. Inaktivität)</string>
     <string name="freeze_refreeze_custom_minutes">Benutzerdefinierte Minuten</string>
     <string name="freeze_refreeze_apply">Übernehmen</string>
+    <string name="assistant_quick_voice">Spracheingabe</string>
+    <string name="assistant_quick_text">Text</string>
+    <string name="assistant_quick_clipboard">Zwischenablage</string>
+    <string name="assistant_quick_photo">Foto</string>
+    <string name="assistant_quick_file">Datei</string>
+    <string name="assistant_quick_hint">Wählen Sie eine Aktion und dann einen Assistenten</string>
+    <string name="assistant_search_hint">Assistenten suchen</string>
+    <string name="assistant_add_custom">Beliebige App hinzufügen</string>
+    <string name="assistant_remove_custom">Benutzerdefinierten Eintrag entfernen</string>
+    <string name="assistant_recent">Zuletzt verwendet</string>
+    <string name="assistant_wake_15">In 15 Min. aktivieren</string>
+    <string name="assistant_wake_60">In 1 Stunde aktivieren</string>
+    <string name="assistant_wake_morning">Morgen um 08:00 Uhr aktivieren</string>
+    <string name="assistant_profile_work">Aktiv halten: Arbeit (2 Std.)</string>
+    <string name="assistant_profile_night">Aktiv halten: Nacht (8 Std.)</string>
+    <string name="assistant_export">Konfiguration exportieren</string>
+    <string name="assistant_import">Konfiguration importieren</string>
+    <string name="assistant_text_prompt">Zu sendender Text</string>
+    <string name="assistant_clipboard_empty">Zwischenablage ist leer</string>
+    <string name="assistant_wake_scheduled">%1$s wird zum geplanten Zeitpunkt aktiviert</string>
 </resources>

@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.ui.layout.UiSpacing
+import de.mm20.launcher2.ui.component.TelosCard
 
 @Serializable data object NetworkStatsRoute : NavKey
 
@@ -108,11 +109,7 @@ fun NetworkStatsScreen() {
             }
         }
         item {
-            OutlinedCard(
-                modifier = Modifier.fillMaxWidth(),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
-                colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-            ) {
+            TelosCard(modifier = Modifier.fillMaxWidth(), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                 FlowRow(Modifier.fillMaxWidth().padding(UiSpacing.Content), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(UiSpacing.Content)) {
                     @Composable fun Total(label: Int, bytes: Long) {
                         Column(Modifier.widthIn(min = 100.dp).semantics(mergeDescendants = true) {}) {
@@ -156,7 +153,7 @@ fun NetworkStatsScreen() {
             val appLabel = app?.label ?: directory.labelFor(traffic.appId)
             val sharePercent = if (totals.bytes <= 0) 0 else ((traffic.bytes * 100) / totals.bytes).toInt()
             val shareDescription = stringResource(I18nR.string.netui_a_stats_share_desc, appLabel, sharePercent)
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+            TelosCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Preference(title = appLabel,
                     summary = stringResource(I18nR.string.nwg_traffic, format(traffic.received), format(traffic.sent)),
                     icon = { NetAppIcon(app?.packageName) },

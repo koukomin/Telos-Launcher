@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Lalai (15 minit tangguh, 5 minit melahu)</string>
     <string name="freeze_refreeze_custom_minutes">Minit tersuai</string>
     <string name="freeze_refreeze_apply">Gunakan</string>
+    <string name="assistant_quick_voice">Suara</string>
+    <string name="assistant_quick_text">Teks</string>
+    <string name="assistant_quick_clipboard">Papan klip</string>
+    <string name="assistant_quick_photo">Foto</string>
+    <string name="assistant_quick_file">Fail</string>
+    <string name="assistant_quick_hint">Pilih tindakan, kemudian pilih pembantu</string>
+    <string name="assistant_search_hint">Cari pembantu</string>
+    <string name="assistant_add_custom">Tambah sebarang aplikasi</string>
+    <string name="assistant_remove_custom">Alih keluar entri tersuai</string>
+    <string name="assistant_recent">Terkini</string>
+    <string name="assistant_wake_15">Nyahbekukan dalam 15 minit</string>
+    <string name="assistant_wake_60">Nyahbekukan dalam 1 jam</string>
+    <string name="assistant_wake_morning">Nyahbekukan esok pukul 08:00</string>
+    <string name="assistant_profile_work">Kekal aktif: Kerja (2 jam)</string>
+    <string name="assistant_profile_night">Kekal aktif: Malam (8 jam)</string>
+    <string name="assistant_export">Eksport tetapan</string>
+    <string name="assistant_import">Import tetapan</string>
+    <string name="assistant_text_prompt">Teks untuk dihantar</string>
+    <string name="assistant_clipboard_empty">Papan klip kosong</string>
+    <string name="assistant_wake_scheduled">%1$s akan dinyahbekukan seperti yang dijadualkan</string>
 </resources>

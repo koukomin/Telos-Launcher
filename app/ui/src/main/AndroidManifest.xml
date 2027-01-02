@@ -218,6 +218,10 @@
             android:windowSoftInputMode="stateHidden|adjustResize"
             android:enableOnBackInvokedCallback="true" />
 
+        <receiver
+            android:name=".assistant.AssistantWakeReceiver"
+            android:exported="false" />
+
         <service
             android:name=".assistant.TelosVoiceInteractionService"
             android:exported="true"

@@ -6,7 +6,6 @@ import de.mm20.launcher2.i18n.R as I18nR
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -18,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 fun CustomLockDialog(
@@ -33,7 +33,7 @@ fun CustomLockDialog(
     var isConfirming by remember { mutableStateOf(false) }
     var showError by remember { mutableStateOf(false) }
 
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(if (isConfirming) confirmTitle ?: title else title)  } },

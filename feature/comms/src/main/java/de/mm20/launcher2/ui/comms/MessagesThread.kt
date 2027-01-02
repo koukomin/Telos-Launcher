@@ -41,7 +41,6 @@ import de.mm20.launcher2.ui.component.virtualAppPopup
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import de.mm20.launcher2.comms.repository.SpamRepository
 import de.mm20.launcher2.comms.sms.BlockedMessages
@@ -96,6 +95,7 @@ import de.mm20.launcher2.comms.sms.sendWithRequiredEncryption
 import org.koin.compose.koinInject
 import java.text.DateFormat
 import java.util.Date
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** The kept messages of blocked numbers, and the blocked numbers with a way to unblock them */
 
@@ -280,7 +280,7 @@ fun ThreadView(
     }
     var retryBusyId by remember(conversation.address) { mutableStateOf<String?>(null) }
     if (pendingBlock && single) {
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { pendingBlock = false },
             containerColor = virtualAppPopup(),
             title = { Text(stringResource(I18nR.string.au2_msg2_block_number)) },
@@ -302,7 +302,7 @@ fun ThreadView(
     }
 
     pendingDelete?.let { message ->
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { if (!deleteBusy) pendingDelete = null },
             containerColor = virtualAppPopup(),
             title = { TelosCyberHeading { Text(stringResource(I18nR.string.comms_delete_message)) } },
@@ -351,7 +351,7 @@ fun ThreadView(
             }
             if (rename) {
                 var draft by remember { mutableStateOf(title) }
-                AlertDialog(
+                TelosDialog(
                     onDismissRequest = { rename = false },
                     containerColor = virtualAppPopup(),
                     title = { TelosCyberHeading {  Text(stringResource(I18nR.string.comms_rename_conversation))  } },
@@ -803,7 +803,7 @@ fun ThreadView(
                     if (whenMs <= System.currentTimeMillis()) whenMs = System.currentTimeMillis() + 3_600_000L
                 }
                 val cal = java.util.Calendar.getInstance().apply { timeInMillis = whenMs }
-                AlertDialog(
+                TelosDialog(
                     onDismissRequest = { scheduleOpen = false },
                     containerColor = virtualAppPopup(),
                     title = { TelosCyberHeading { Text(stringResource(I18nR.string.comms_schedule_send)) } },

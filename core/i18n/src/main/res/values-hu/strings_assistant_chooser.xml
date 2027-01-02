@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Alapértelmezett (15 perc türelmi idő, 5 perc tétlenség)</string>
     <string name="freeze_refreeze_custom_minutes">Egyéni percérték</string>
     <string name="freeze_refreeze_apply">Alkalmaz</string>
+    <string name="assistant_quick_voice">Hang</string>
+    <string name="assistant_quick_text">Szöveg</string>
+    <string name="assistant_quick_clipboard">Vágólap</string>
+    <string name="assistant_quick_photo">Fénykép</string>
+    <string name="assistant_quick_file">Fájl</string>
+    <string name="assistant_quick_hint">Válasszon egy műveletet, majd egy asszisztenst</string>
+    <string name="assistant_search_hint">Asszisztensek keresése</string>
+    <string name="assistant_add_custom">Bármely alkalmazás hozzáadása</string>
+    <string name="assistant_remove_custom">Egyéni bejegyzés eltávolítása</string>
+    <string name="assistant_recent">Legutóbbiak</string>
+    <string name="assistant_wake_15">Felébresztés 15 perc múlva</string>
+    <string name="assistant_wake_60">Felébresztés 1 óra múlva</string>
+    <string name="assistant_wake_morning">Felébresztés holnap 08:00-kor</string>
+    <string name="assistant_profile_work">Aktívan tartás: munka (2 óra)</string>
+    <string name="assistant_profile_night">Aktívan tartás: éjszaka (8 óra)</string>
+    <string name="assistant_export">Beállítások exportálása</string>
+    <string name="assistant_import">Beállítások importálása</string>
+    <string name="assistant_text_prompt">Küldendő szöveg</string>
+    <string name="assistant_clipboard_empty">A vágólap üres</string>
+    <string name="assistant_wake_scheduled">%1$s a beütemezett időpontban felébred</string>
 </resources>

@@ -25,10 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -83,6 +80,8 @@ import org.koin.compose.koinInject
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
+import de.mm20.launcher2.ui.component.TelosCard
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** Same app + type + screen state within one day, collapsed into a single card. */
 private data class WatchdogEventGroup(
@@ -164,13 +163,10 @@ fun SystemWatchdogTab() {
         ) {
             item(key = "summary") {
                 val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                Card(
-                    modifier = Modifier
+                TelosCard(modifier = Modifier
                         .fillMaxWidth()
                         .padding(UiSpacing.Content)
-                        .telosTechCard(borderColor = telosAccentFor(1)),
-                    colors = CardDefaults.cardColors(containerColor = cardColor),
-                ) {
+                        .telosTechCard(borderColor = telosAccentFor(1)), containerColor = cardColor) {
                     Column(modifier = Modifier.padding(UiSpacing.Content)) {
                         Text(
                             text = stringResource(I18nR.string.privacy_watchdog_title),
@@ -196,14 +192,9 @@ fun SystemWatchdogTab() {
                 // The AppOps status is real, but its event stream is not connected to this
                 // session-only timeline. Do not equate an active watch with timeline coverage.
                 val monitor = monitorStatus
-                Card(
-                    modifier = Modifier
+                TelosCard(modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = UiSpacing.Content),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                    ),
-                ) {
+                        .padding(horizontal = UiSpacing.Content), containerColor = MaterialTheme.colorScheme.errorContainer) {
                     Column(
                         modifier = Modifier.padding(UiSpacing.Content),
                         verticalArrangement = Arrangement.spacedBy(UiSpacing.XSmall),
@@ -396,7 +387,7 @@ fun SystemWatchdogTab() {
 
     freezeEvent?.let { ev ->
         val label = rememberAppLabel(ev.packageName)
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { freezeEvent = null },
             title = { Text(stringResource(I18nR.string.sysui_c_watchdog_confirm_freeze_title, label)) },
             text = { Text(stringResource(I18nR.string.sysui_c_watchdog_confirm_freeze_message)) },
@@ -460,14 +451,11 @@ private fun WatchdogEventCard(group: WatchdogEventGroup, onClick: () -> Unit) {
         baseDescription
     }
     val cardColor = MaterialTheme.colorScheme.surfaceContainer
-    Card(
-        modifier = Modifier
+    TelosCard(modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = UiSpacing.Content)
             .clickable(onClick = onClick)
-            .semantics(mergeDescendants = true) { contentDescription = description },
-        colors = CardDefaults.cardColors(containerColor = cardColor),
-    ) {
+            .semantics(mergeDescendants = true) { contentDescription = description }, containerColor = cardColor) {
         Row(
             modifier = Modifier.padding(UiSpacing.Content),
             verticalAlignment = Alignment.CenterVertically,

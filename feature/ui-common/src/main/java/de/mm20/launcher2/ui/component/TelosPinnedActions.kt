@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -21,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.base.R as BaseR
 import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** Optional shortcuts for screens whose existing actions live in an overflow menu. */
 @Composable
@@ -46,7 +46,8 @@ fun TelosPinnedActions(
         }
     }
     if (editing) {
-        AlertDialog(
+        TelosDialog(
+            scrollableBody = false,
             onDismissRequest = onDismiss,
             containerColor = virtualAppPopup(),
             title = { TelosCyberHeading { Text(stringResource(I18nR.string.action_more_actions)) } },

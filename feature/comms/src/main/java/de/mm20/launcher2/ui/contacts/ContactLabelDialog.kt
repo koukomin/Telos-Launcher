@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -35,6 +34,7 @@ import de.mm20.launcher2.ui.component.virtualAppPopup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 sealed interface ContactLabelEdit {
     data object Create : ContactLabelEdit
@@ -105,7 +105,7 @@ fun ContactLabelDialog(
         is ContactLabelEdit.Delete -> I18nR.string.hc_delete
         is ContactLabelEdit.RemoveMember -> I18nR.string.hc_remove
     }
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = { if (!busy) onDismiss() },
         title = { TelosCyberHeading { Text(stringResource(heading)) } },

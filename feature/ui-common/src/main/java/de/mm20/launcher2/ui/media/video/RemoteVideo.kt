@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -57,6 +56,7 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.util.concurrent.ConcurrentHashMap
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** Videos on the network storages of Telos Files, played from `rem://<connection>/<path>` addresses. */
 object RemoteVideo {
@@ -286,7 +286,7 @@ fun NetworkSourcesDialog(onDismiss: () -> Unit) {
         }.onSuccess { folders = it }.onFailure { browseError = it.message ?: "" }
     }
 
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.vn_network_scan_title))  } },

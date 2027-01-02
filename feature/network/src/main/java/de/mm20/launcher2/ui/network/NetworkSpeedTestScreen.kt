@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -62,6 +61,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.text.NumberFormat
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Serializable
 data object NetworkSpeedTestRoute : NavKey
@@ -272,7 +272,7 @@ fun NetworkSpeedTestScreen() {
     }
 
     if (showServerPicker) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { showServerPicker = false },
             title = { TelosCyberHeading { Text(stringResource(I18nR.string.nsp_select_server)) } },

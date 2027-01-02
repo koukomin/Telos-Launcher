@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Standard (15 min. utsettelse, 5 min. inaktivitet)</string>
     <string name="freeze_refreeze_custom_minutes">Egendefinerte minutter</string>
     <string name="freeze_refreeze_apply">Bruk</string>
+    <string name="assistant_quick_voice">Tale</string>
+    <string name="assistant_quick_text">Tekst</string>
+    <string name="assistant_quick_clipboard">Utklippstavle</string>
+    <string name="assistant_quick_photo">Bilde</string>
+    <string name="assistant_quick_file">Fil</string>
+    <string name="assistant_quick_hint">Velg en handling og deretter en assistent</string>
+    <string name="assistant_search_hint">Søk etter assistenter</string>
+    <string name="assistant_add_custom">Legg til hvilken som helst app</string>
+    <string name="assistant_remove_custom">Fjern egendefinert oppføring</string>
+    <string name="assistant_recent">Nylig brukt</string>
+    <string name="assistant_wake_15">Vekk om 15 min</string>
+    <string name="assistant_wake_60">Vekk om 1 time</string>
+    <string name="assistant_wake_morning">Vekk i morgen kl. 08.00</string>
+    <string name="assistant_profile_work">Hold aktiv: Arbeid (2 timer)</string>
+    <string name="assistant_profile_night">Hold aktiv: Natt (8 timer)</string>
+    <string name="assistant_export">Eksporter innstillinger</string>
+    <string name="assistant_import">Importer innstillinger</string>
+    <string name="assistant_text_prompt">Tekst som skal sendes</string>
+    <string name="assistant_clipboard_empty">Utklippstavlen er tom</string>
+    <string name="assistant_wake_scheduled">%1$s vekkes på planlagt tidspunkt</string>
 </resources>

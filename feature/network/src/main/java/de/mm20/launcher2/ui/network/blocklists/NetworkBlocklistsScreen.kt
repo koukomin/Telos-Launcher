@@ -21,7 +21,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -52,6 +51,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
 import java.text.NumberFormat
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 private typealias IconsNetworkBlocklistsScreen = de.mm20.launcher2.base.R.drawable
 
@@ -207,7 +207,7 @@ fun NetworkBlocklistsScreen() {
             item {
                 var confirmResetCounts by remember { mutableStateOf(false) }
                 if (confirmResetCounts) {
-                    AlertDialog(
+                    TelosDialog(
                         containerColor = virtualAppPopup(),
                         onDismissRequest = { confirmResetCounts = false },
                         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.au4_confirms_counts_title))  } },
@@ -268,12 +268,12 @@ fun NetworkBlocklistsScreen() {
         }
     }
 
-    if (confirmRemoveDownloaded) AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmRemoveDownloaded = false },
+    if (confirmRemoveDownloaded) TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmRemoveDownloaded = false },
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.bnext_blocklists_remove_title)) } },
         text = { Text(stringResource(I18nR.string.bnext_blocklists_remove_body)) },
         confirmButton = { TextButton(onClick = { confirmRemoveDownloaded = false; scope.launch { blocklists.removeDownloaded() } }) { Text(stringResource(I18nR.string.bnext_remove), color = MaterialTheme.colorScheme.error) } },
         dismissButton = { TextButton(onClick = { confirmRemoveDownloaded = false }) { Text(stringResource(I18nR.string.bnext_cancel)) } })
-    confirmRemoveBypass?.let { removeBypass -> AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmRemoveBypass = null },
+    confirmRemoveBypass?.let { removeBypass -> TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmRemoveBypass = null },
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.bnext_bypass_remove_title)) } },
         text = { Text(stringResource(I18nR.string.bnext_bypass_remove_body)) },
         confirmButton = { TextButton(onClick = { confirmRemoveBypass = null; removeBypass() }) { Text(stringResource(I18nR.string.bnext_remove), color = MaterialTheme.colorScheme.error) } },

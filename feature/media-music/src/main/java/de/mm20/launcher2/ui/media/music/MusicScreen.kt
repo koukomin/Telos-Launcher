@@ -65,6 +65,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.comms.media.MusicTrack
 import kotlinx.serialization.Serializable
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Serializable
 data object MusicRoute : NavKey
@@ -225,7 +226,7 @@ fun MusicScreen(
     }
 
     if (showFirstTimeDialog) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = {
                 commsSettings.setMediaMusicFirstTimeAsked(true)
@@ -319,7 +320,7 @@ fun MusicScreen(
     if (showFolderChooser) {
         var customInput by remember { mutableStateOf(musicFolder) }
         val commonFolders = listOf("Music", "Download", "Audio", "Podcasts", "DCIM", "Documents")
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { showFolderChooser = false },
             title = {

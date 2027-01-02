@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Varsayılan (15 dk bekleme, 5 dk boşta kalma)</string>
     <string name="freeze_refreeze_custom_minutes">Özel dakika</string>
     <string name="freeze_refreeze_apply">Uygula</string>
+    <string name="assistant_quick_voice">Ses</string>
+    <string name="assistant_quick_text">Metin</string>
+    <string name="assistant_quick_clipboard">Pano</string>
+    <string name="assistant_quick_photo">Fotoğraf</string>
+    <string name="assistant_quick_file">Dosya</string>
+    <string name="assistant_quick_hint">Önce bir eylem, ardından bir asistan seçin</string>
+    <string name="assistant_search_hint">Asistanları ara</string>
+    <string name="assistant_add_custom">Herhangi bir uygulama ekle</string>
+    <string name="assistant_remove_custom">Elle eklenen uygulamayı kaldır</string>
+    <string name="assistant_recent">Son kullanılanlar</string>
+    <string name="assistant_wake_15">15 dk sonra dondurmayı kaldır</string>
+    <string name="assistant_wake_60">1 saat sonra dondurmayı kaldır</string>
+    <string name="assistant_wake_morning">Yarın 08:00\'de dondurmayı kaldır</string>
+    <string name="assistant_profile_work">Etkin tut: İş (2 sa.)</string>
+    <string name="assistant_profile_night">Etkin tut: Gece (8 sa.)</string>
+    <string name="assistant_export">Ayarları dışa aktar</string>
+    <string name="assistant_import">Ayarları içe aktar</string>
+    <string name="assistant_text_prompt">Gönderilecek metin</string>
+    <string name="assistant_clipboard_empty">Pano boş</string>
+    <string name="assistant_wake_scheduled">%1$s için dondurma planlanan zamanda kaldırılacak</string>
 </resources>

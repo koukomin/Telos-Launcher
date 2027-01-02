@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Implicit (15 min grație, 5 min inactivitate)</string>
     <string name="freeze_refreeze_custom_minutes">Minute personalizate</string>
     <string name="freeze_refreeze_apply">Aplicați</string>
+    <string name="assistant_quick_voice">Voce</string>
+    <string name="assistant_quick_text">Text</string>
+    <string name="assistant_quick_clipboard">Clipboard</string>
+    <string name="assistant_quick_photo">Fotografie</string>
+    <string name="assistant_quick_file">Fișier</string>
+    <string name="assistant_quick_hint">Alegeți o acțiune, apoi un asistent</string>
+    <string name="assistant_search_hint">Căutați asistenți</string>
+    <string name="assistant_add_custom">Adăugați orice aplicație</string>
+    <string name="assistant_remove_custom">Eliminați aplicația adăugată manual</string>
+    <string name="assistant_recent">Recente</string>
+    <string name="assistant_wake_15">Dezghețare peste 15 min</string>
+    <string name="assistant_wake_60">Dezghețare peste 1 oră</string>
+    <string name="assistant_wake_morning">Dezghețare mâine la 08:00</string>
+    <string name="assistant_profile_work">Menținere activă: lucru (2 h)</string>
+    <string name="assistant_profile_night">Menținere activă: noapte (8 h)</string>
+    <string name="assistant_export">Exportați setările</string>
+    <string name="assistant_import">Importați setări</string>
+    <string name="assistant_text_prompt">Text de trimis</string>
+    <string name="assistant_clipboard_empty">Clipboardul este gol</string>
+    <string name="assistant_wake_scheduled">%1$s se va dezgheța la ora programată</string>
 </resources>

@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Oletus (15 min armonaikaa, 5 min käyttämättömyyttä)</string>
     <string name="freeze_refreeze_custom_minutes">Mukautetut minuutit</string>
     <string name="freeze_refreeze_apply">Käytä</string>
+    <string name="assistant_quick_voice">Ääni</string>
+    <string name="assistant_quick_text">Teksti</string>
+    <string name="assistant_quick_clipboard">Leikepöytä</string>
+    <string name="assistant_quick_photo">Kuva</string>
+    <string name="assistant_quick_file">Tiedosto</string>
+    <string name="assistant_quick_hint">Valitse toiminto ja sitten avustaja</string>
+    <string name="assistant_search_hint">Etsi avustajia</string>
+    <string name="assistant_add_custom">Lisää mikä tahansa sovellus</string>
+    <string name="assistant_remove_custom">Poista mukautettu kohde</string>
+    <string name="assistant_recent">Viimeisimmät</string>
+    <string name="assistant_wake_15">Herätä 15 min kuluttua</string>
+    <string name="assistant_wake_60">Herätä tunnin kuluttua</string>
+    <string name="assistant_wake_morning">Herätä huomenna klo 8.00</string>
+    <string name="assistant_profile_work">Pidä aktiivisena: työ (2 t)</string>
+    <string name="assistant_profile_night">Pidä aktiivisena: yö (8 t)</string>
+    <string name="assistant_export">Vie asetukset</string>
+    <string name="assistant_import">Tuo asetukset</string>
+    <string name="assistant_text_prompt">Lähetettävä teksti</string>
+    <string name="assistant_clipboard_empty">Leikepöytä on tyhjä</string>
+    <string name="assistant_wake_scheduled">%1$s herätetään ajastettuna aikana</string>
 </resources>

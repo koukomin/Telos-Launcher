@@ -65,7 +65,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -118,6 +117,7 @@ import kotlin.math.ceil
 import kotlin.math.min
 import de.mm20.launcher2.services.files.pdf.PdfFontFallback
 import de.mm20.launcher2.services.files.pdf.PdfSource
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 fun formatBytes(context: Context, bytes: Long): String = Formatter.formatShortFileSize(context, bytes)
 
@@ -510,7 +510,7 @@ fun EmptyPick(text: String, button: String, onPick: () -> Unit) {
 @Composable
 fun PasswordDialog(name: String, wrong: Boolean, onSubmit: (String) -> Unit, onCancel: () -> Unit) {
     var password by remember { mutableStateOf("") }
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onCancel,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.pdft_password_title))  } },

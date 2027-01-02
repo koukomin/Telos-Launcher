@@ -39,12 +39,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -102,6 +99,8 @@ import java.text.DecimalFormatSymbols
 import java.util.Date
 import java.util.Locale
 import androidx.compose.ui.semantics.Role
+import de.mm20.launcher2.ui.component.TelosCard
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Serializable
 data object CalculatorRoute : NavKey
@@ -478,7 +477,7 @@ private fun HistorySheet(vm: CalculatorViewModel, onPick: (String) -> Unit) {
     val format = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT) }
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     if (confirmClear) {
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { confirmClear = false },
             title = { Text(stringResource(I18nR.string.calculator_history_clear)) },
             text = { Text(stringResource(I18nR.string.all2_calc_clear_history_confirm)) },
@@ -678,10 +677,7 @@ private fun UnitDetailPage(vm: CalculatorViewModel, cat: UnitCat, onBack: () -> 
 
 @Composable
 private fun UnitCard(title: String, content: @Composable () -> Unit) {
-    Card(
-        Modifier.fillMaxWidth().telosTechSurface(borderColor = telosAccentFor(1), shape = MaterialTheme.shapes.large),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-    ) {
+    TelosCard(Modifier.fillMaxWidth().telosTechSurface(borderColor = telosAccentFor(1), shape = MaterialTheme.shapes.large), containerColor = Color.Transparent) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             content()
@@ -764,7 +760,7 @@ private fun VatPage(vm: CalculatorViewModel, onBack: () -> Unit, onUseInCalculat
                 Text(stringResource(I18nR.string.calculator_vat_use_result))
             }
 
-            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+            TelosCard(Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     val rows = listOf(
                         Triple(stringResource(I18nR.string.calculator_vat_without), result?.net, remove),

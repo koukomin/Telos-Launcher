@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">既定値（猶予 15 分、アイドル 5 分）</string>
     <string name="freeze_refreeze_custom_minutes">分単位で指定</string>
     <string name="freeze_refreeze_apply">適用</string>
+    <string name="assistant_quick_voice">音声</string>
+    <string name="assistant_quick_text">テキスト</string>
+    <string name="assistant_quick_clipboard">クリップボード</string>
+    <string name="assistant_quick_photo">写真</string>
+    <string name="assistant_quick_file">ファイル</string>
+    <string name="assistant_quick_hint">操作を選んでからアシスタントを選択</string>
+    <string name="assistant_search_hint">アシスタントを検索</string>
+    <string name="assistant_add_custom">任意のアプリを追加</string>
+    <string name="assistant_remove_custom">カスタム項目を削除</string>
+    <string name="assistant_recent">最近使った項目</string>
+    <string name="assistant_wake_15">15 分後に凍結解除</string>
+    <string name="assistant_wake_60">1 時間後に凍結解除</string>
+    <string name="assistant_wake_morning">明日 08:00 に凍結解除</string>
+    <string name="assistant_profile_work">アクティブ状態を維持: 仕事（2 時間）</string>
+    <string name="assistant_profile_night">アクティブ状態を維持: 夜間（8 時間）</string>
+    <string name="assistant_export">設定をエクスポート</string>
+    <string name="assistant_import">設定をインポート</string>
+    <string name="assistant_text_prompt">送信するテキスト</string>
+    <string name="assistant_clipboard_empty">クリップボードは空です</string>
+    <string name="assistant_wake_scheduled">%1$s の凍結は予定時刻に解除されます</string>
 </resources>

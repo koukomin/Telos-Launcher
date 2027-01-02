@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -66,6 +65,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.koin.core.component.inject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
@@ -701,7 +701,7 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
     }
 
     if (showReminder && contact != null) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { showReminder = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_remind_me_to_call_back))  } },
@@ -728,7 +728,7 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
     }
 
     if (showQr && contact != null) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { showQr = false },
             title = { TelosCyberHeading {  Text(contact.displayName)  } },
@@ -743,7 +743,7 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
     }
 
     if (showSpeedDial && contact != null) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { showSpeedDial = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_assign_to_speed_dial))  } },
@@ -776,7 +776,7 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
 
     if (showMoveAccount && contact != null) {
         val accounts = remember { android.accounts.AccountManager.get(context).accounts }
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { showMoveAccount = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_account))  } },
@@ -822,7 +822,7 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
     deleteContact?.let { DeleteContactDialog(it, onDeleted = { backStack.removeLastOrNull() }) { deleteContact = null } }
     if (editingNote && contact != null && primary.isNotEmpty()) {
         var draft by remember(primary) { mutableStateOf(notes[primary].orEmpty()) }
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { editingNote = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_notes))  } },
@@ -849,7 +849,7 @@ fun ContactDetailsScreen(contactId: Long, phoneNumber: String = "") {
     }
 
     if (confirmDelete && contact != null) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { if (!deletingHistory) confirmDelete = false },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.comms_clear_history))  } },

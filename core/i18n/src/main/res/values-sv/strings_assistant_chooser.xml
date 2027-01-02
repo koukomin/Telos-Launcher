@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Standard (15 min frist, 5 min inaktivitet)</string>
     <string name="freeze_refreeze_custom_minutes">Anpassade minuter</string>
     <string name="freeze_refreeze_apply">Verkställ</string>
+    <string name="assistant_quick_voice">Röst</string>
+    <string name="assistant_quick_text">Text</string>
+    <string name="assistant_quick_clipboard">Urklipp</string>
+    <string name="assistant_quick_photo">Foto</string>
+    <string name="assistant_quick_file">Fil</string>
+    <string name="assistant_quick_hint">Välj en åtgärd och sedan en assistent</string>
+    <string name="assistant_search_hint">Sök efter assistenter</string>
+    <string name="assistant_add_custom">Lägg till valfri app</string>
+    <string name="assistant_remove_custom">Ta bort anpassad post</string>
+    <string name="assistant_recent">Senaste</string>
+    <string name="assistant_wake_15">Väck om 15 min</string>
+    <string name="assistant_wake_60">Väck om 1 timme</string>
+    <string name="assistant_wake_morning">Väck i morgon kl. 08.00</string>
+    <string name="assistant_profile_work">Håll aktiv: arbete (2 timmar)</string>
+    <string name="assistant_profile_night">Håll aktiv: natt (8 timmar)</string>
+    <string name="assistant_export">Exportera inställningar</string>
+    <string name="assistant_import">Importera inställningar</string>
+    <string name="assistant_text_prompt">Text att skicka</string>
+    <string name="assistant_clipboard_empty">Urklippet är tomt</string>
+    <string name="assistant_wake_scheduled">%1$s väcks vid den schemalagda tiden</string>
 </resources>

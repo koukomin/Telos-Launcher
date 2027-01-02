@@ -1,0 +1,4 @@
+- fix(theme): use shared shape and scrim tokens in assistant chooser
+- fix(assistant): protect chooser actions and localize all supported languages
+- feat(assistant): quick actions, search, swipe, stats, history, custom entries, scheduled wake, profiles, export/import
+- feat(assistant): premium glass bottom-sheet chooser with staggered entrance

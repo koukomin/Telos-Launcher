@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Bawaan (15 menit tenggang, 5 menit tidak aktif)</string>
     <string name="freeze_refreeze_custom_minutes">Menit khusus</string>
     <string name="freeze_refreeze_apply">Terapkan</string>
+    <string name="assistant_quick_voice">Suara</string>
+    <string name="assistant_quick_text">Teks</string>
+    <string name="assistant_quick_clipboard">Papan klip</string>
+    <string name="assistant_quick_photo">Foto</string>
+    <string name="assistant_quick_file">Berkas</string>
+    <string name="assistant_quick_hint">Pilih tindakan, lalu pilih asisten</string>
+    <string name="assistant_search_hint">Cari asisten</string>
+    <string name="assistant_add_custom">Tambahkan aplikasi apa pun</string>
+    <string name="assistant_remove_custom">Hapus entri khusus</string>
+    <string name="assistant_recent">Terbaru</string>
+    <string name="assistant_wake_15">Cairkan dalam 15 menit</string>
+    <string name="assistant_wake_60">Cairkan dalam 1 jam</string>
+    <string name="assistant_wake_morning">Cairkan besok pukul 08:00</string>
+    <string name="assistant_profile_work">Tetap aktif: Kerja (2 jam)</string>
+    <string name="assistant_profile_night">Tetap aktif: Malam (8 jam)</string>
+    <string name="assistant_export">Ekspor pengaturan</string>
+    <string name="assistant_import">Impor pengaturan</string>
+    <string name="assistant_text_prompt">Teks untuk dikirim</string>
+    <string name="assistant_clipboard_empty">Papan klip kosong</string>
+    <string name="assistant_wake_scheduled">Pembekuan %1$s akan dicabut sesuai jadwal</string>
 </resources>

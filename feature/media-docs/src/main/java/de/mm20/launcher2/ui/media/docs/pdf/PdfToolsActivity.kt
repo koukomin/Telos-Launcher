@@ -51,7 +51,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -102,6 +101,7 @@ import de.mm20.launcher2.services.files.pdf.PdfSource
 import de.mm20.launcher2.services.files.pdf.ResultFile
 import de.mm20.launcher2.services.files.pdf.ImageItem
 import de.mm20.launcher2.services.files.pdf.LoadResult
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /**
  * PDF toolkit. Start it with [PdfTools.createIntent]: the intent data is the (optional) Uri of a PDF,
@@ -388,7 +388,7 @@ fun PdfToolsApp(vm: PdfToolsViewModel, onFinish: () -> Unit) {
     }
     if (vm.busy) {
         val p = vm.progress
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = {},
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.pdft_working))  } },
@@ -410,7 +410,7 @@ fun PdfToolsApp(vm: PdfToolsViewModel, onFinish: () -> Unit) {
         )
     }
     if (vm.loading && vm.passwordRequest == null) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = {},
             confirmButton = {},
@@ -423,7 +423,7 @@ fun PdfToolsApp(vm: PdfToolsViewModel, onFinish: () -> Unit) {
         )
     }
     vm.error?.let { msg ->
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { vm.error = null },
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.pdft_error_title))  } },

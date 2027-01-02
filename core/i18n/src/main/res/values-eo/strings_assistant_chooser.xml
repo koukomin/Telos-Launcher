@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Implicita (15 min gracperiodo, 5 min neaktiva)</string>
     <string name="freeze_refreeze_custom_minutes">Propraj minutoj</string>
     <string name="freeze_refreeze_apply">Apliki</string>
+    <string name="assistant_quick_voice">Voĉo</string>
+    <string name="assistant_quick_text">Teksto</string>
+    <string name="assistant_quick_clipboard">Tondujo</string>
+    <string name="assistant_quick_photo">Foto</string>
+    <string name="assistant_quick_file">Dosiero</string>
+    <string name="assistant_quick_hint">Elektu agon kaj poste asistanton</string>
+    <string name="assistant_search_hint">Serĉi asistantojn</string>
+    <string name="assistant_add_custom">Aldoni ajnan aplikaĵon</string>
+    <string name="assistant_remove_custom">Forigi propran eron</string>
+    <string name="assistant_recent">Lastatempaj</string>
+    <string name="assistant_wake_15">Reaktivigi post 15 min</string>
+    <string name="assistant_wake_60">Reaktivigi post 1 horo</string>
+    <string name="assistant_wake_morning">Reaktivigi morgaŭ je 08:00</string>
+    <string name="assistant_profile_work">Teni aktiva: Laboro (2 h)</string>
+    <string name="assistant_profile_night">Teni aktiva: Nokto (8 h)</string>
+    <string name="assistant_export">Eksporti agordon</string>
+    <string name="assistant_import">Importi agordon</string>
+    <string name="assistant_text_prompt">Sendota teksto</string>
+    <string name="assistant_clipboard_empty">La tondujo estas malplena</string>
+    <string name="assistant_wake_scheduled">%1$s estos reaktivigita je la planita horo</string>
 </resources>

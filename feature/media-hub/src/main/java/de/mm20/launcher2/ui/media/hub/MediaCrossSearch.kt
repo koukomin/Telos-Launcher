@@ -49,6 +49,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.compose.koinInject
 import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 private data class OnlineResults<T>(
     val items: List<T> = emptyList(),
@@ -252,7 +253,8 @@ fun MediaCrossSearch(
         }
     }
 
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { resetSearch(); onClose() },
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { de.mm20.launcher2.ui.component.TelosCyberHeading { Text(stringResource(I18nR.string.hc_search) + " · " + stringResource(I18nR.string.fit_sources_tab)) } },

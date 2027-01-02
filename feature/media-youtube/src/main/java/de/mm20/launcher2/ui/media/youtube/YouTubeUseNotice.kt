@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -14,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import de.mm20.launcher2.i18n.R as I18nR
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.virtualAppPopup
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** Each source displays the information once, including when opened from shared Media search. */
 class YouTubeNoticePreferences(context: Context) {
@@ -26,7 +26,8 @@ class YouTubeNoticePreferences(context: Context) {
 
 @Composable
 fun YouTubeUseNoticeDialog(onAcknowledge: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss,
         containerColor = virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.tweaks_warning_title)) } },

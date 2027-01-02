@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Par défaut (15 min de grâce, 5 min d’inactivité)</string>
     <string name="freeze_refreeze_custom_minutes">Minutes personnalisées</string>
     <string name="freeze_refreeze_apply">Appliquer</string>
+    <string name="assistant_quick_voice">Voix</string>
+    <string name="assistant_quick_text">Texte</string>
+    <string name="assistant_quick_clipboard">Presse-papiers</string>
+    <string name="assistant_quick_photo">Photo</string>
+    <string name="assistant_quick_file">Fichier</string>
+    <string name="assistant_quick_hint">Choisissez une action, puis un assistant</string>
+    <string name="assistant_search_hint">Rechercher des assistants</string>
+    <string name="assistant_add_custom">Ajouter n’importe quelle application</string>
+    <string name="assistant_remove_custom">Supprimer l’entrée personnalisée</string>
+    <string name="assistant_recent">Récents</string>
+    <string name="assistant_wake_15">Réactiver dans 15 min</string>
+    <string name="assistant_wake_60">Réactiver dans 1 heure</string>
+    <string name="assistant_wake_morning">Réactiver demain à 08:00</string>
+    <string name="assistant_profile_work">Maintenir actif : Travail (2 h)</string>
+    <string name="assistant_profile_night">Maintenir actif : Nuit (8 h)</string>
+    <string name="assistant_export">Exporter la configuration</string>
+    <string name="assistant_import">Importer la configuration</string>
+    <string name="assistant_text_prompt">Texte à envoyer</string>
+    <string name="assistant_clipboard_empty">Le presse-papiers est vide</string>
+    <string name="assistant_wake_scheduled">%1$s sera réactivé à l’heure prévue</string>
 </resources>

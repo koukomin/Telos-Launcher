@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +43,7 @@ import de.mm20.launcher2.network.api.InsecureDnsUrlException
 import de.mm20.launcher2.network.impl.dns.DnsCatalog
 import de.mm20.launcher2.network.impl.dns.NextDns
 import kotlinx.coroutines.launch
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 private val FORM_KINDS = listOf(
     DnsKind.Doh, DnsKind.Dot, DnsKind.DnsCrypt, DnsKind.Odoh, DnsKind.DnsProxy, DnsKind.Plain,
@@ -112,7 +112,8 @@ fun DnsServerForm(
         }
     )
 
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(if (isNew) I18nR.string.net_dns_form_add else I18nR.string.net_dns_form_edit))  } },
@@ -283,7 +284,8 @@ fun NextDnsDialog(onAdd: (DnsServer) -> Unit, onDismiss: () -> Unit) {
         }
     }
 
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.net_dns_nextdns))  } },

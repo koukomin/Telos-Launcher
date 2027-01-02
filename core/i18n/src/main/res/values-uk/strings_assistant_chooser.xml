@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Типово (15 хв відстрочки, 5 хв неактивності)</string>
     <string name="freeze_refreeze_custom_minutes">Власна кількість хвилин</string>
     <string name="freeze_refreeze_apply">Застосувати</string>
+    <string name="assistant_quick_voice">Голос</string>
+    <string name="assistant_quick_text">Текст</string>
+    <string name="assistant_quick_clipboard">Буфер обміну</string>
+    <string name="assistant_quick_photo">Фото</string>
+    <string name="assistant_quick_file">Файл</string>
+    <string name="assistant_quick_hint">Виберіть дію, а потім помічника</string>
+    <string name="assistant_search_hint">Пошук помічників</string>
+    <string name="assistant_add_custom">Додати будь-який застосунок</string>
+    <string name="assistant_remove_custom">Вилучити доданий вручну застосунок</string>
+    <string name="assistant_recent">Нещодавні</string>
+    <string name="assistant_wake_15">Розморозити через 15 хв</string>
+    <string name="assistant_wake_60">Розморозити через 1 годину</string>
+    <string name="assistant_wake_morning">Розморозити завтра о 08:00</string>
+    <string name="assistant_profile_work">Підтримання активності: робота (2 год)</string>
+    <string name="assistant_profile_night">Підтримання активності: ніч (8 год)</string>
+    <string name="assistant_export">Експорт налаштувань</string>
+    <string name="assistant_import">Імпорт налаштувань</string>
+    <string name="assistant_text_prompt">Текст для надсилання</string>
+    <string name="assistant_clipboard_empty">Буфер обміну порожній</string>
+    <string name="assistant_wake_scheduled">%1$s буде розморожено в запланований час</string>
 </resources>

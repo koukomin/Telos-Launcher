@@ -65,6 +65,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -541,7 +542,7 @@ private fun WeatherCities(
             }
         }
         removing?.let { city ->
-            AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { removing = null },
+            TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { removing = null },
                 title = { Text(stringResource(I18nR.string.hc_remove)) },
                 text = { Text(city.name) },
                 confirmButton = {
@@ -555,7 +556,7 @@ private fun WeatherCities(
         }
         editing?.let { city ->
             var name by remember(city) { mutableStateOf(city.name) }
-            AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { editing = null },
+            TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { editing = null },
                 text = { OutlinedTextField(name, { name = it }, singleLine = true,
                     label = { Text(stringResource(I18nR.string.hc_rename)) }) },
                 confirmButton = {

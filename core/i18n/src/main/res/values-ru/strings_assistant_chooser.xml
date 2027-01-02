@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">По умолчанию (15 мин отсрочки, 5 мин неактивности)</string>
     <string name="freeze_refreeze_custom_minutes">Свои минуты</string>
     <string name="freeze_refreeze_apply">Применить</string>
+    <string name="assistant_quick_voice">Голос</string>
+    <string name="assistant_quick_text">Текст</string>
+    <string name="assistant_quick_clipboard">Буфер обмена</string>
+    <string name="assistant_quick_photo">Фото</string>
+    <string name="assistant_quick_file">Файл</string>
+    <string name="assistant_quick_hint">Выберите действие, затем помощника</string>
+    <string name="assistant_search_hint">Поиск помощников</string>
+    <string name="assistant_add_custom">Добавить любое приложение</string>
+    <string name="assistant_remove_custom">Удалить добавленное приложение</string>
+    <string name="assistant_recent">Недавние</string>
+    <string name="assistant_wake_15">Разморозить через 15 мин</string>
+    <string name="assistant_wake_60">Разморозить через 1 час</string>
+    <string name="assistant_wake_morning">Разморозить завтра в 08:00</string>
+    <string name="assistant_profile_work">Поддержание активности: работа (2 ч)</string>
+    <string name="assistant_profile_night">Поддержание активности: ночь (8 ч)</string>
+    <string name="assistant_export">Экспорт настроек</string>
+    <string name="assistant_import">Импорт настроек</string>
+    <string name="assistant_text_prompt">Текст для отправки</string>
+    <string name="assistant_clipboard_empty">Буфер обмена пуст</string>
+    <string name="assistant_wake_scheduled">Приложение %1$s будет разморожено в назначенное время</string>
 </resources>

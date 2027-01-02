@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Standard (15 min. henstand, 5 min. inaktivitet)</string>
     <string name="freeze_refreeze_custom_minutes">Brugerdefinerede minutter</string>
     <string name="freeze_refreeze_apply">Anvend</string>
+    <string name="assistant_quick_voice">Stemme</string>
+    <string name="assistant_quick_text">Tekst</string>
+    <string name="assistant_quick_clipboard">Udklipsholder</string>
+    <string name="assistant_quick_photo">Foto</string>
+    <string name="assistant_quick_file">Fil</string>
+    <string name="assistant_quick_hint">Vælg en handling og derefter en assistent</string>
+    <string name="assistant_search_hint">Søg efter assistenter</string>
+    <string name="assistant_add_custom">Tilføj en hvilken som helst app</string>
+    <string name="assistant_remove_custom">Fjern brugerdefineret post</string>
+    <string name="assistant_recent">Seneste</string>
+    <string name="assistant_wake_15">Væk om 15 min.</string>
+    <string name="assistant_wake_60">Væk om 1 time</string>
+    <string name="assistant_wake_morning">Væk i morgen kl. 08.00</string>
+    <string name="assistant_profile_work">Hold aktiv: Arbejde (2 timer)</string>
+    <string name="assistant_profile_night">Hold aktiv: Nat (8 timer)</string>
+    <string name="assistant_export">Eksportér indstillinger</string>
+    <string name="assistant_import">Importér indstillinger</string>
+    <string name="assistant_text_prompt">Tekst, der skal sendes</string>
+    <string name="assistant_clipboard_empty">Udklipsholderen er tom</string>
+    <string name="assistant_wake_scheduled">%1$s vækkes på det planlagte tidspunkt</string>
 </resources>

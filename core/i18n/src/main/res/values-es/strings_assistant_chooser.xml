@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Predeterminado (15 min de gracia, 5 min de inactividad)</string>
     <string name="freeze_refreeze_custom_minutes">Minutos personalizados</string>
     <string name="freeze_refreeze_apply">Aplicar</string>
+    <string name="assistant_quick_voice">Voz</string>
+    <string name="assistant_quick_text">Texto</string>
+    <string name="assistant_quick_clipboard">Portapapeles</string>
+    <string name="assistant_quick_photo">Foto</string>
+    <string name="assistant_quick_file">Archivo</string>
+    <string name="assistant_quick_hint">Elige una acción y luego un asistente</string>
+    <string name="assistant_search_hint">Buscar asistentes</string>
+    <string name="assistant_add_custom">Añadir cualquier aplicación</string>
+    <string name="assistant_remove_custom">Eliminar la entrada personalizada</string>
+    <string name="assistant_recent">Recientes</string>
+    <string name="assistant_wake_15">Reactivar en 15 min</string>
+    <string name="assistant_wake_60">Reactivar en 1 hora</string>
+    <string name="assistant_wake_morning">Reactivar mañana a las 08:00</string>
+    <string name="assistant_profile_work">Mantener activo: Trabajo (2 h)</string>
+    <string name="assistant_profile_night">Mantener activo: Noche (8 h)</string>
+    <string name="assistant_export">Exportar configuración</string>
+    <string name="assistant_import">Importar configuración</string>
+    <string name="assistant_text_prompt">Texto para enviar</string>
+    <string name="assistant_clipboard_empty">El portapapeles está vacío</string>
+    <string name="assistant_wake_scheduled">%1$s se reactivará a la hora programada</string>
 </resources>
