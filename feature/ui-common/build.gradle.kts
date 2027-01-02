@@ -82,7 +82,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.uitestmanifest)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.compose.uitestjunit4)
-    testImplementation("org.json:json:20261213")
+    testImplementation(libs.org.json)
     implementation(project(":services:plugins"))
     implementation(project(":services:backup"))
     implementation(project(":plugins:sdk"))

@@ -22,8 +22,8 @@ tasks.withType<Test>().configureEach {
 
 dependencies {
     testImplementation(libs.bundles.tests)
-    testImplementation("org.json:json:20261213")
-    testImplementation("io.ktor:ktor-client-mock:3.6.3")
+    testImplementation(libs.org.json)
+    testImplementation(libs.ktor.client.mock)
     implementation(libs.bundles.kotlin)
     implementation(libs.androidx.core)
     implementation(libs.androidx.appcompat)

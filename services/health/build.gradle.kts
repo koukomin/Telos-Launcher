@@ -24,5 +24,5 @@ dependencies {
     implementation(libs.androidx.health.connect.client)
     api(libs.androidx.work)
     testImplementation(libs.bundles.tests)
-    testImplementation("org.json:json:20261213")
+    testImplementation(libs.org.json)
 }

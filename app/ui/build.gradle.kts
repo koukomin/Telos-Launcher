@@ -229,13 +229,13 @@ dependencies {
     implementation(project(":data:database"))
     debugImplementation(libs.androidx.compose.uitestmanifest)
     // Compact offline Unicode romanization; works on minSdk 26 without ICU API 29.
-    implementation("com.anyascii:anyascii:0.3.3")
+    implementation(libs.anyascii)
     testImplementation(libs.bundles.tests)
     testImplementation(libs.robolectric)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.androidx.compose.uitestjunit4)
-    testImplementation("org.json:json:20261213")
+    testImplementation(libs.org.json)
     
     implementation(project(":services:keepasstl"))
     implementation(project(path = ":libs:kotpass", configuration = "shadow"))

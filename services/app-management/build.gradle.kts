@@ -51,5 +51,5 @@ dependencies {
     implementation(project(":libs:shizuku-next"))
     testImplementation(libs.bundles.tests)
     androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation(libs.androidx.test.runner)
 }
