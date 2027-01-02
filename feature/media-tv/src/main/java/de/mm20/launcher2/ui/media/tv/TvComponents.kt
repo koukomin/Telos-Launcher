@@ -2,6 +2,8 @@ package de.mm20.launcher2.ui.media.tv
 import de.mm20.launcher2.ui.component.dialogs.TelosDropdownMenu
 import de.mm20.launcher2.i18n.R as I18nR
 
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -117,6 +119,8 @@ fun TvLogo(channel: TvChannel, modifier: Modifier = Modifier, corner: Dp = 12.dp
                 ImageRequest.Builder(context)
                     .data(resolved)
                     .size(384)
+                    // Artwork contrast sampling needs CPU-readable pixels.
+                    .allowHardware(false)
                     .memoryCacheKey(resolved)
                     .crossfade(false)
                     .build()
@@ -129,7 +133,7 @@ fun TvLogo(channel: TvChannel, modifier: Modifier = Modifier, corner: Dp = 12.dp
                     if (candidates.getOrNull(candidateIndex) == resolved) candidateIndex++
                 },
                 onSuccess = { state ->
-                    val bitmap = (state.painter as? androidx.compose.ui.graphics.painter.BitmapPainter)?.bitmap
+                    val bitmap = (state.result.drawable as? BitmapDrawable)?.bitmap
                     if (bitmap != null && lightArtwork == null) {
                         lightArtwork = logoArtworkIsLight(bitmap)
                     }
@@ -306,23 +310,34 @@ fun TvChannelCard(
     }
 }
 
-/** True when the opaque pixels of a logo are mostly light (white lettering). */
-internal fun logoArtworkIsLight(bitmap: androidx.compose.ui.graphics.ImageBitmap): Boolean {
-    val w = bitmap.width; val h = bitmap.height
-    if (w == 0 || h == 0) return false
-    val pixels = IntArray(w * h)
-    bitmap.readPixels(pixels)
-    var opaque = 0; var light = 0
-    var i = 0
-    while (i < pixels.size) {
-        val px = pixels[i]
-        val alpha = (px ushr 24) and 0xFF
-        if (alpha > 128) {
-            opaque++
-            val r = (px ushr 16) and 0xFF; val g = (px ushr 8) and 0xFF; val b = px and 0xFF
-            if (0.299f * r + 0.587f * g + 0.114f * b > 180f) light++
+/** True when the sampled opaque pixels are mostly light; null keeps the logo URL heuristic. */
+internal fun logoArtworkIsLight(bitmap: Bitmap): Boolean? {
+    if (bitmap.isRecycled || bitmap.config == Bitmap.Config.HARDWARE) return null
+    val w = bitmap.width
+    val h = bitmap.height
+    if (w <= 0 || h <= 0) return null
+    // Bound the work on the UI thread, regardless of the decoded artwork's actual dimensions.
+    val columns = w.coerceAtMost(64)
+    val rows = h.coerceAtMost(64)
+    var opaque = 0
+    var light = 0
+    try {
+        for (row in 0 until rows) {
+            val y = ((2L * row + 1) * h / (2L * rows)).toInt()
+            for (column in 0 until columns) {
+                val x = ((2L * column + 1) * w / (2L * columns)).toInt()
+                val px = bitmap.getPixel(x, y)
+                if ((px ushr 24) > 128) {
+                    opaque++
+                    val r = (px ushr 16) and 0xFF
+                    val g = (px ushr 8) and 0xFF
+                    val b = px and 0xFF
+                    if (0.299f * r + 0.587f * g + 0.114f * b > 180f) light++
+                }
+            }
         }
-        i += 16 // sample every 16th pixel; logos are flat artwork
+    } catch (_: IllegalStateException) {
+        return null
     }
-    return opaque > 0 && light.toFloat() / opaque > 0.6f
+    return if (opaque == 0) null else light.toFloat() / opaque > 0.6f
 }
