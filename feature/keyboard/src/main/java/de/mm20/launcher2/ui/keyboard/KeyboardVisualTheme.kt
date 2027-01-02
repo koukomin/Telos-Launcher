@@ -14,9 +14,9 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import de.mm20.launcher2.ui.component.readableTechTextColor
 
 enum class KeyboardTheme(val preferenceValue: String) {
     System("system"),
@@ -60,17 +60,17 @@ fun KeyboardVisualTheme(content: @Composable () -> Unit) {
 /**
  * Static scheme used when dynamic colour is off (or below Android 12): the
  * chosen accent swatch becomes the primary colour instead of only tinting
- * the glide trail, with a readable on-primary picked by luminance.
+ * the glide trail, with foregrounds that meet the shared contrast policy.
  */
 internal fun accentSeededScheme(dark: Boolean, accent: Color): ColorScheme {
     val base = if (dark) darkColorScheme() else lightColorScheme()
     return base.copy(
         primary = accent,
-        onPrimary = if (accent.luminance() > 0.179f) Color.Black else Color.White,
+        onPrimary = readableTechTextColor(accent, base.onPrimary),
         primaryContainer = accent.copy(alpha = if (dark) 0.35f else 0.22f),
         onPrimaryContainer = base.onSurface,
         secondary = accent,
-        onSecondary = if (accent.luminance() > 0.179f) Color.Black else Color.White,
+        onSecondary = readableTechTextColor(accent, base.onSecondary),
     )
 }
 

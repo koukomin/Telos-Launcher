@@ -50,7 +50,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import de.mm20.launcher2.ui.layout.UiSpacing
 import androidx.compose.ui.Alignment
@@ -471,7 +470,7 @@ fun NetworkHomeScreen() {
         AlertDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { showStopConfirmation = false },
-            title = { TelosCyberHeading { Text(stringResource(I18nR.string.netui_a_stop_title)) } },
+            title = { Text(stringResource(I18nR.string.netui_a_stop_title)) },
             text = { Text(stringResource(I18nR.string.netui_a_stop_body)) },
             confirmButton = {
                 TextButton(

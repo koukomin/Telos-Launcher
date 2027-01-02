@@ -223,7 +223,7 @@ fun NetworkDnsScreen() {
         AlertDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { pendingSelection = null },
-            title = { TelosCyberHeading { Text(stringResource(I18nR.string.netui_b_dns_confirm_title)) } },
+            title = { Text(stringResource(I18nR.string.netui_b_dns_confirm_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(I18nR.string.netui_b_dns_confirm_message, displayName, kindLabel(s.kind)))

@@ -225,7 +225,7 @@ fun BlockedMessagesView(onBack: () -> Unit) {
         AlertDialog(
             onDismissRequest = { if (busyKey == null) pendingDelete = null },
             containerColor = virtualAppPopup(),
-            title = { TelosCyberHeading { Text(stringResource(I18nR.string.messages_delete_blocked_confirm)) } },
+            title = { Text(stringResource(I18nR.string.messages_delete_blocked_confirm)) },
             confirmButton = {
                 TextButton(enabled = busyKey == null, onClick = {
                     busyKey = "m${m.id}"

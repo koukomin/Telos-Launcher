@@ -210,7 +210,7 @@ fun ScheduledSmsScreen() {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { pendingCancel = null },
             containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
-            title = { de.mm20.launcher2.ui.component.TelosCyberHeading { Text(stringResource(I18nR.string.messages_cancel_scheduled)) } },
+            title = { Text(stringResource(I18nR.string.messages_cancel_scheduled)) },
             text = { Text(sms.body, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
             confirmButton = {
                 TextButton(onClick = {

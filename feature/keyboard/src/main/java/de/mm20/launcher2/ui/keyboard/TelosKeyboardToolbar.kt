@@ -260,7 +260,8 @@ fun KeyboardToolbar(
             // One-Handed Mode Toggle Button. Drawn in code: the settings gear
             // used here before read as "settings", and base has no
             // one-handed drawable yet.
-            val oneHandedIcon = remember { oneHandedImageVector() }
+            val oneHandedTint = if (oneHandedOn) primaryColor else colors.onSurfaceVariant
+            val oneHandedIcon = remember(oneHandedTint) { oneHandedImageVector(oneHandedTint) }
             IconButton(
                 modifier = Modifier.selectedTool(oneHandedOn).toggleState(oneHandedOn),
                 onClick = {
@@ -276,7 +277,7 @@ fun KeyboardToolbar(
                     imageVector = oneHandedIcon,
                     contentDescription = stringResource(I18nR.string.kbui_one_handed),
                     modifier = Modifier.size(20.dp),
-                    tint = if (oneHandedOn) primaryColor else colors.onSurfaceVariant
+                    tint = oneHandedTint
                 )
             }
 
@@ -495,7 +496,7 @@ fun KeyboardCandidateStrip(
                 }
                 Box(
                     modifier = Modifier.weight(1f).fillMaxHeight()
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(MaterialTheme.shapes.small)
                         // Expose one canonical accessibility label for the whole
                         // hit target, not a merged/possibly ellipsized child Text.
                         .semantics(mergeDescendants = true) {
@@ -537,7 +538,7 @@ fun KeyboardCandidateStrip(
 }
 
 /** Small keyboard with an expand chevron; drawn, no bundled asset. */
-private fun oneHandedImageVector(): ImageVector =
+private fun oneHandedImageVector(tint: Color): ImageVector =
     ImageVector.Builder(
         name = "oneHanded",
         defaultWidth = 24.dp,
@@ -546,7 +547,7 @@ private fun oneHandedImageVector(): ImageVector =
         viewportHeight = 24f,
     ).apply {
         path(
-            stroke = SolidColor(Color.Black),
+            stroke = SolidColor(tint),
             strokeLineWidth = 1.7f,
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
@@ -567,7 +568,7 @@ private fun oneHandedImageVector(): ImageVector =
             lineTo(21.5f, 12f)
             lineTo(18.5f, 15f)
         }
-        path(fill = SolidColor(Color.Black)) {
+        path(fill = SolidColor(tint)) {
             // Key dots.
             listOf(5f, 8f, 11f, 14f).forEach { x ->
                 moveTo(x - 0.8f, 10.2f)
