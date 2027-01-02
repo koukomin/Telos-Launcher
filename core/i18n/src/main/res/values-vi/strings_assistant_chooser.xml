@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Mặc định (15 phút chờ, 5 phút không hoạt động)</string>
     <string name="freeze_refreeze_custom_minutes">Số phút tùy chỉnh</string>
     <string name="freeze_refreeze_apply">Áp dụng</string>
+    <string name="assistant_quick_voice">Giọng nói</string>
+    <string name="assistant_quick_text">Văn bản</string>
+    <string name="assistant_quick_clipboard">Bộ nhớ tạm</string>
+    <string name="assistant_quick_photo">Ảnh</string>
+    <string name="assistant_quick_file">Tệp</string>
+    <string name="assistant_quick_hint">Chọn một hành động, rồi chọn trợ lý</string>
+    <string name="assistant_search_hint">Tìm kiếm trợ lý</string>
+    <string name="assistant_add_custom">Thêm ứng dụng bất kỳ</string>
+    <string name="assistant_remove_custom">Xóa ứng dụng đã thêm thủ công</string>
+    <string name="assistant_recent">Gần đây</string>
+    <string name="assistant_wake_15">Mở băng sau 15 phút</string>
+    <string name="assistant_wake_60">Mở băng sau 1 giờ</string>
+    <string name="assistant_wake_morning">Mở băng lúc 08:00 ngày mai</string>
+    <string name="assistant_profile_work">Duy trì hoạt động: Công việc (2 giờ)</string>
+    <string name="assistant_profile_night">Duy trì hoạt động: Ban đêm (8 giờ)</string>
+    <string name="assistant_export">Xuất cấu hình</string>
+    <string name="assistant_import">Nhập cấu hình</string>
+    <string name="assistant_text_prompt">Văn bản cần gửi</string>
+    <string name="assistant_clipboard_empty">Bộ nhớ tạm trống</string>
+    <string name="assistant_wake_scheduled">%1$s sẽ được mở băng vào thời gian đã lên lịch</string>
 </resources>

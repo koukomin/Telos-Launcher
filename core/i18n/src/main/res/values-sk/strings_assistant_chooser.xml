@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Predvolené (15 min odklad, 5 min nečinnosť)</string>
     <string name="freeze_refreeze_custom_minutes">Vlastné minúty</string>
     <string name="freeze_refreeze_apply">Použiť</string>
+    <string name="assistant_quick_voice">Hlas</string>
+    <string name="assistant_quick_text">Text</string>
+    <string name="assistant_quick_clipboard">Schránka</string>
+    <string name="assistant_quick_photo">Fotografia</string>
+    <string name="assistant_quick_file">Súbor</string>
+    <string name="assistant_quick_hint">Vyberte akciu a potom asistenta</string>
+    <string name="assistant_search_hint">Hľadať asistentov</string>
+    <string name="assistant_add_custom">Pridať ľubovoľnú aplikáciu</string>
+    <string name="assistant_remove_custom">Odstrániť ručne pridanú aplikáciu</string>
+    <string name="assistant_recent">Nedávne</string>
+    <string name="assistant_wake_15">Rozmraziť o 15 min</string>
+    <string name="assistant_wake_60">Rozmraziť o 1 hodinu</string>
+    <string name="assistant_wake_morning">Rozmraziť zajtra o 08:00</string>
+    <string name="assistant_profile_work">Udržiavanie aktivity: práca (2 h)</string>
+    <string name="assistant_profile_night">Udržiavanie aktivity: noc (8 h)</string>
+    <string name="assistant_export">Export nastavení</string>
+    <string name="assistant_import">Import nastavení</string>
+    <string name="assistant_text_prompt">Text na odoslanie</string>
+    <string name="assistant_clipboard_empty">Schránka je prázdna</string>
+    <string name="assistant_wake_scheduled">%1$s sa rozmrazí v naplánovanom čase</string>
 </resources>

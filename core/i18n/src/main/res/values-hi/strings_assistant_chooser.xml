@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">डिफ़ॉल्ट (15 मिनट अनुग्रह, 5 मिनट निष्क्रियता)</string>
     <string name="freeze_refreeze_custom_minutes">मनचाहे मिनट</string>
     <string name="freeze_refreeze_apply">लागू करें</string>
+    <string name="assistant_quick_voice">आवाज़</string>
+    <string name="assistant_quick_text">टेक्स्ट</string>
+    <string name="assistant_quick_clipboard">क्लिपबोर्ड</string>
+    <string name="assistant_quick_photo">फ़ोटो</string>
+    <string name="assistant_quick_file">फ़ाइल</string>
+    <string name="assistant_quick_hint">पहले कोई कार्रवाई चुनें, फिर सहायक चुनें</string>
+    <string name="assistant_search_hint">सहायक खोजें</string>
+    <string name="assistant_add_custom">कोई भी ऐप जोड़ें</string>
+    <string name="assistant_remove_custom">कस्टम प्रविष्टि हटाएँ</string>
+    <string name="assistant_recent">हाल के</string>
+    <string name="assistant_wake_15">15 मिनट में फ़्रीज़ हटाएँ</string>
+    <string name="assistant_wake_60">1 घंटे में फ़्रीज़ हटाएँ</string>
+    <string name="assistant_wake_morning">कल 08:00 बजे फ़्रीज़ हटाएँ</string>
+    <string name="assistant_profile_work">सक्रिय रखें: काम (2 घंटे)</string>
+    <string name="assistant_profile_night">सक्रिय रखें: रात (8 घंटे)</string>
+    <string name="assistant_export">सेटिंग्स निर्यात करें</string>
+    <string name="assistant_import">सेटिंग्स आयात करें</string>
+    <string name="assistant_text_prompt">भेजने के लिए टेक्स्ट</string>
+    <string name="assistant_clipboard_empty">क्लिपबोर्ड खाली है</string>
+    <string name="assistant_wake_scheduled">%1$s का फ़्रीज़ निर्धारित समय पर हटेगा</string>
 </resources>

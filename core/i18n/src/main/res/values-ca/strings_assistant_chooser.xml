@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Predeterminat (15 min de gràcia, 5 min d’inactivitat)</string>
     <string name="freeze_refreeze_custom_minutes">Minuts personalitzats</string>
     <string name="freeze_refreeze_apply">Aplica</string>
+    <string name="assistant_quick_voice">Veu</string>
+    <string name="assistant_quick_text">Text</string>
+    <string name="assistant_quick_clipboard">Porta-retalls</string>
+    <string name="assistant_quick_photo">Foto</string>
+    <string name="assistant_quick_file">Fitxer</string>
+    <string name="assistant_quick_hint">Tria una acció i després un assistent</string>
+    <string name="assistant_search_hint">Cerca assistents</string>
+    <string name="assistant_add_custom">Afegeix qualsevol aplicació</string>
+    <string name="assistant_remove_custom">Elimina l’entrada personalitzada</string>
+    <string name="assistant_recent">Recents</string>
+    <string name="assistant_wake_15">Reactiva d’aquí a 15 min</string>
+    <string name="assistant_wake_60">Reactiva d’aquí a 1 hora</string>
+    <string name="assistant_wake_morning">Reactiva demà a les 08:00</string>
+    <string name="assistant_profile_work">Mantén actiu: Feina (2 h)</string>
+    <string name="assistant_profile_night">Mantén actiu: Nit (8 h)</string>
+    <string name="assistant_export">Exporta la configuració</string>
+    <string name="assistant_import">Importa la configuració</string>
+    <string name="assistant_text_prompt">Text per enviar</string>
+    <string name="assistant_clipboard_empty">El porta-retalls és buit</string>
+    <string name="assistant_wake_scheduled">Es reactivarà %1$s a l’hora programada</string>
 </resources>

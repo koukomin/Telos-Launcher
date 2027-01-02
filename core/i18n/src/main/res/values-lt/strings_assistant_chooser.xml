@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Numatytasis (15 min. atidėjimas, 5 min. neaktyvumas)</string>
     <string name="freeze_refreeze_custom_minutes">Pasirinktos minutės</string>
     <string name="freeze_refreeze_apply">Taikyti</string>
+    <string name="assistant_quick_voice">Balsas</string>
+    <string name="assistant_quick_text">Tekstas</string>
+    <string name="assistant_quick_clipboard">Iškarpinė</string>
+    <string name="assistant_quick_photo">Nuotrauka</string>
+    <string name="assistant_quick_file">Failas</string>
+    <string name="assistant_quick_hint">Pasirinkite veiksmą, tada asistentą</string>
+    <string name="assistant_search_hint">Ieškoti asistentų</string>
+    <string name="assistant_add_custom">Pridėti bet kurią programą</string>
+    <string name="assistant_remove_custom">Pašalinti pasirinktinį įrašą</string>
+    <string name="assistant_recent">Naujausi</string>
+    <string name="assistant_wake_15">Pažadinti po 15 min.</string>
+    <string name="assistant_wake_60">Pažadinti po 1 val.</string>
+    <string name="assistant_wake_morning">Pažadinti rytoj 08:00</string>
+    <string name="assistant_profile_work">Palikti aktyvią: darbas (2 val.)</string>
+    <string name="assistant_profile_night">Palikti aktyvią: naktis (8 val.)</string>
+    <string name="assistant_export">Eksportuoti nustatymus</string>
+    <string name="assistant_import">Importuoti nustatymus</string>
+    <string name="assistant_text_prompt">Siunčiamas tekstas</string>
+    <string name="assistant_clipboard_empty">Iškarpinė tuščia</string>
+    <string name="assistant_wake_scheduled">%1$s bus pažadinta suplanuotu laiku</string>
 </resources>

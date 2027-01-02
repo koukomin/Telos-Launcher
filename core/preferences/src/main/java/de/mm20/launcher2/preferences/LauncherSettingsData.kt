@@ -935,6 +935,12 @@ data class AgentsGroup(
     val assistantLaunchModes: Map<String, String> = emptyMap(),
     /** Repeat gesture within the window launches the last assistant directly. Off by default. */
     val assistantDirectLaunchLast: Boolean = false,
+    /** User-added custom assistant entries (any installed app). */
+    val assistantCustomPackages: Set<String> = emptySet(),
+    /** Per-package launch counts for usage stats. */
+    val assistantLaunchCounts: Map<String, Int> = emptyMap(),
+    /** Recent launches as "package|epochMs", newest first, capped. */
+    val assistantRecentLaunches: List<String> = emptyList(),
 )
 
 @Serializable

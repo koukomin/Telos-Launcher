@@ -50,10 +50,17 @@ class AgentSettings internal constructor(
     val assistantHidden get() = dataStore.data.map { it.agents.assistantHidden }.distinctUntilChanged()
     val assistantLaunchModes get() = dataStore.data.map { it.agents.assistantLaunchModes }.distinctUntilChanged()
     val assistantDirectLaunchLast get() = dataStore.data.map { it.agents.assistantDirectLaunchLast }.distinctUntilChanged()
+    val assistantCustomPackages get() = dataStore.data.map { it.agents.assistantCustomPackages }.distinctUntilChanged()
+    val assistantLaunchCounts get() = dataStore.data.map { it.agents.assistantLaunchCounts }.distinctUntilChanged()
+    val assistantRecentLaunches get() = dataStore.data.map { it.agents.assistantRecentLaunches }.distinctUntilChanged()
 
     fun recordAssistantLaunch(packageName: String, atEpochMs: Long) {
         dataStore.update { it.copy(agents = it.agents.copy(
-            assistantLastPackage = packageName, assistantLastLaunchAtEpochMs = atEpochMs)) }
+            assistantLastPackage = packageName, assistantLastLaunchAtEpochMs = atEpochMs,
+            assistantLaunchCounts = it.agents.assistantLaunchCounts +
+                (packageName to ((it.agents.assistantLaunchCounts[packageName] ?: 0) + 1)),
+            assistantRecentLaunches = (listOf("$packageName|$atEpochMs") +
+                it.agents.assistantRecentLaunches).take(20))) }
     }
     fun setAssistantOrder(order: List<String>) {
         dataStore.update { it.copy(agents = it.agents.copy(assistantOrder = order.distinct())) }
@@ -70,6 +77,24 @@ class AgentSettings internal constructor(
         require(mode in setOf("voice", "assist", "app"))
         dataStore.update { it.copy(agents = it.agents.copy(
             assistantLaunchModes = it.agents.assistantLaunchModes + (packageName to mode))) }
+    }
+    fun setAssistantCustom(packageName: String, custom: Boolean) {
+        dataStore.update { it.copy(agents = it.agents.copy(assistantCustomPackages =
+            if (custom) it.agents.assistantCustomPackages + packageName
+            else it.agents.assistantCustomPackages - packageName)) }
+    }
+    /** Replace the whole chooser config (import). */
+    fun importAssistantConfig(
+        order: List<String>, pinned: Set<String>, hidden: Set<String>,
+        modes: Map<String, String>, custom: Set<String>,
+    ) {
+        dataStore.update { it.copy(agents = it.agents.copy(
+            assistantOrder = order.distinct(), assistantPinned = pinned,
+            assistantHidden = hidden,
+            assistantLaunchModes = modes.filterValues { it in setOf("voice", "assist", "app") },
+            assistantCustomPackages = custom,
+            // Imported files cannot give advance consent to repeat-gesture direct launch.
+            assistantDirectLaunchLast = false)) }
     }
     fun setAssistantDirectLaunchLast(enabled: Boolean) {
         dataStore.update { it.copy(agents = it.agents.copy(assistantDirectLaunchLast = enabled)) }

@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Awtomatiku (15 min grazzja, 5 min inattività)</string>
     <string name="freeze_refreeze_custom_minutes">Minuti personalizzati</string>
     <string name="freeze_refreeze_apply">Applika</string>
+    <string name="assistant_quick_voice">Vuċi</string>
+    <string name="assistant_quick_text">Test</string>
+    <string name="assistant_quick_clipboard">Klippbord</string>
+    <string name="assistant_quick_photo">Ritratt</string>
+    <string name="assistant_quick_file">Fajl</string>
+    <string name="assistant_quick_hint">Agħżel azzjoni, imbagħad assistent</string>
+    <string name="assistant_search_hint">Fittex assistenti</string>
+    <string name="assistant_add_custom">Żid kwalunkwe app</string>
+    <string name="assistant_remove_custom">Neħħi l-entrata personalizzata</string>
+    <string name="assistant_recent">Riċenti</string>
+    <string name="assistant_wake_15">Qajjem fi żmien 15-il minuta</string>
+    <string name="assistant_wake_60">Qajjem fi żmien siegħa</string>
+    <string name="assistant_wake_morning">Qajjem għada fit-08:00</string>
+    <string name="assistant_profile_work">Żomm attiva: xogħol (sagħtejn)</string>
+    <string name="assistant_profile_night">Żomm attiva: billejl (8 sigħat)</string>
+    <string name="assistant_export">Esporta s-settings</string>
+    <string name="assistant_import">Importa s-settings</string>
+    <string name="assistant_text_prompt">Test biex jintbagħat</string>
+    <string name="assistant_clipboard_empty">Il-klippbord huwa vojt</string>
+    <string name="assistant_wake_scheduled">%1$s se titqajjem fil-ħin skedat</string>
 </resources>

@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Noklusējums (15 min. atlikšana, 5 min. dīkstāve)</string>
     <string name="freeze_refreeze_custom_minutes">Pielāgotas minūtes</string>
     <string name="freeze_refreeze_apply">Lietot</string>
+    <string name="assistant_quick_voice">Balss</string>
+    <string name="assistant_quick_text">Teksts</string>
+    <string name="assistant_quick_clipboard">Starpliktuve</string>
+    <string name="assistant_quick_photo">Fotoattēls</string>
+    <string name="assistant_quick_file">Fails</string>
+    <string name="assistant_quick_hint">Izvēlieties darbību un pēc tam asistentu</string>
+    <string name="assistant_search_hint">Meklēt asistentus</string>
+    <string name="assistant_add_custom">Pievienot jebkuru lietotni</string>
+    <string name="assistant_remove_custom">Noņemt pielāgotu ierakstu</string>
+    <string name="assistant_recent">Nesenie</string>
+    <string name="assistant_wake_15">Pamodināt pēc 15 min.</string>
+    <string name="assistant_wake_60">Pamodināt pēc 1 stundas</string>
+    <string name="assistant_wake_morning">Pamodināt rīt plkst. 08.00</string>
+    <string name="assistant_profile_work">Saglabāt aktīvu: darbs (2 stundas)</string>
+    <string name="assistant_profile_night">Saglabāt aktīvu: nakts (8 stundas)</string>
+    <string name="assistant_export">Eksportēt iestatījumus</string>
+    <string name="assistant_import">Importēt iestatījumus</string>
+    <string name="assistant_text_prompt">Nosūtāmais teksts</string>
+    <string name="assistant_clipboard_empty">Starpliktuve ir tukša</string>
+    <string name="assistant_wake_scheduled">%1$s tiks pamodināta ieplānotajā laikā</string>
 </resources>

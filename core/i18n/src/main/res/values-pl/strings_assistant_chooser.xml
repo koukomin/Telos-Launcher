@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Domyślnie (15 min ochrony, 5 min bezczynności)</string>
     <string name="freeze_refreeze_custom_minutes">Niestandardowa liczba minut</string>
     <string name="freeze_refreeze_apply">Zastosuj</string>
+    <string name="assistant_quick_voice">Głos</string>
+    <string name="assistant_quick_text">Tekst</string>
+    <string name="assistant_quick_clipboard">Schowek</string>
+    <string name="assistant_quick_photo">Zdjęcie</string>
+    <string name="assistant_quick_file">Plik</string>
+    <string name="assistant_quick_hint">Wybierz działanie, a następnie asystenta</string>
+    <string name="assistant_search_hint">Szukaj asystentów</string>
+    <string name="assistant_add_custom">Dodaj dowolną aplikację</string>
+    <string name="assistant_remove_custom">Usuń własny wpis</string>
+    <string name="assistant_recent">Ostatnio używane</string>
+    <string name="assistant_wake_15">Wybudź za 15 min</string>
+    <string name="assistant_wake_60">Wybudź za godzinę</string>
+    <string name="assistant_wake_morning">Wybudź jutro o 08:00</string>
+    <string name="assistant_profile_work">Utrzymuj aktywność: praca (2 godz.)</string>
+    <string name="assistant_profile_night">Utrzymuj aktywność: noc (8 godz.)</string>
+    <string name="assistant_export">Eksportuj ustawienia</string>
+    <string name="assistant_import">Importuj ustawienia</string>
+    <string name="assistant_text_prompt">Tekst do wysłania</string>
+    <string name="assistant_clipboard_empty">Schowek jest pusty</string>
+    <string name="assistant_wake_scheduled">%1$s zostanie wybudzona o zaplanowanej porze</string>
 </resources>

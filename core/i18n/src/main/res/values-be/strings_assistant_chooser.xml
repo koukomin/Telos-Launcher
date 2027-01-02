@@ -47,4 +47,24 @@
     <string name="freeze_refreeze_default">Па змаўчанні (15 хвіл. адтэрміноўкі, 5 хвіл. неактыўнасці)</string>
     <string name="freeze_refreeze_custom_minutes">Свае хвіліны</string>
     <string name="freeze_refreeze_apply">Ужыць</string>
+    <string name="assistant_quick_voice">Голас</string>
+    <string name="assistant_quick_text">Тэкст</string>
+    <string name="assistant_quick_clipboard">Буфер абмену</string>
+    <string name="assistant_quick_photo">Фота</string>
+    <string name="assistant_quick_file">Файл</string>
+    <string name="assistant_quick_hint">Выберыце дзеянне, а затым памочніка</string>
+    <string name="assistant_search_hint">Пошук памочнікаў</string>
+    <string name="assistant_add_custom">Дадаць любую праграму</string>
+    <string name="assistant_remove_custom">Выдаліць дададзеную праграму</string>
+    <string name="assistant_recent">Нядаўнія</string>
+    <string name="assistant_wake_15">Размарозіць праз 15 хв</string>
+    <string name="assistant_wake_60">Размарозіць праз гадзіну</string>
+    <string name="assistant_wake_morning">Размарозіць заўтра а 08:00</string>
+    <string name="assistant_profile_work">Падтрымліваць актыўнасць: праца (2 г)</string>
+    <string name="assistant_profile_night">Падтрымліваць актыўнасць: ноч (8 г)</string>
+    <string name="assistant_export">Экспарт налад</string>
+    <string name="assistant_import">Імпарт налад</string>
+    <string name="assistant_text_prompt">Тэкст для адпраўкі</string>
+    <string name="assistant_clipboard_empty">Буфер абмену пусты</string>
+    <string name="assistant_wake_scheduled">Праграма %1$s будзе размарожана ў запланаваны час</string>
 </resources>
