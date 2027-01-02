@@ -1,16 +1,50 @@
 {
   "layer": "top",
   "position": "bottom",
-  "height": 46,
+  "height": 48,
+  "margin-bottom": 8,
+  "margin-left": 14,
+  "margin-right": 14,
   "spacing": 4,
   "exclusive": true,
-  "modules-left": [],
+  "modules-left": ["ext/workspaces", "mpris"],
   "modules-center": ["custom/start", "wlr/taskbar"],
-  "modules-right": ["tray", "pulseaudio", "network", "battery", "clock", "custom/showdesktop"],
+  "modules-right": [
+    "tray",
+    "idle_inhibitor",
+    "custom/gamemode",
+    "custom/dnd",
+    "pulseaudio",
+    "network",
+    "battery",
+    "clock",
+    "custom/showdesktop"
+  ],
+  "ext/workspaces": {
+    "format": "{name}",
+    "on-click": "activate",
+    "sort-by-number": true
+  },
+  "mpris": {
+    "format": "{player_icon} {title}",
+    "format-paused": "{status_icon} {title}",
+    "max-length": 24,
+    "player-icons": {
+      "default": "▶",
+      "mpv": "🎬"
+    },
+    "status-icons": {
+      "paused": "⏸"
+    },
+    "on-click": "playerctl play-pause",
+    "on-scroll-up": "playerctl next",
+    "on-scroll-down": "playerctl previous"
+  },
   "custom/start": {
     "format": "⊞",
-    "tooltip-format": "Telos Start (Win+R)",
-    "on-click": "/usr/local/bin/telos-desktop --session"
+    "tooltip-format": "Telos Launcher (Win+Space / Win+R)",
+    "on-click": "/usr/local/bin/telos-desktop --session",
+    "on-click-right": "telos-ultra-ctl toggle-dock"
   },
   "wlr/taskbar": {
     "format": "{icon}",
@@ -24,21 +58,49 @@
     "icon-size": 16,
     "spacing": 8
   },
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "tooltip-format-activated": "Stay Awake: ON",
+    "tooltip-format-deactivated": "Stay Awake: OFF",
+    "format-icons": {
+      "activated": "☕",
+      "deactivated": "🌙"
+    }
+  },
+  "custom/gamemode": {
+    "format": "🎮",
+    "tooltip-format": "Toggle Game / Performance Mode (Win+G)",
+    "on-click": "telos-ultra-ctl game-mode",
+    "on-click-right": "telos-ultra-ctl cycle-power"
+  },
+  "custom/dnd": {
+    "format": "🔔",
+    "tooltip-format": "Toggle Do Not Disturb (Win+N) · Right-click: Clipboard (Win+V)",
+    "on-click": "telos-ultra-ctl toggle-dnd",
+    "on-click-right": "telos-ultra-ctl clip-pick"
+  },
   "pulseaudio": {
     "format": "{icon} {volume}%",
     "format-muted": "🔇",
     "format-icons": {
       "default": ["🔈", "🔉", "🔊"]
     },
-    "on-click": "sh -c 'command -v wpctl >/dev/null 2>&1 && wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'"
+    "on-click": "sh -c 'command -v wpctl >/dev/null 2>&1 && wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'",
+    "on-scroll-up": "sh -c 'command -v wpctl >/dev/null 2>&1 && wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+'",
+    "on-scroll-down": "sh -c 'command -v wpctl >/dev/null 2>&1 && wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-'"
   },
   "network": {
     "format-wifi": "󰖩 {signalStrength}%",
     "format-ethernet": "󰈀",
     "format-disconnected": "󰖪",
-    "tooltip-format": "{ifname}: {ipaddr}"
+    "tooltip-format": "{ifname}: {ipaddr}",
+    "on-click": "sh -c 'command -v nm-connection-editor >/dev/null 2>&1 && nm-connection-editor &'"
   },
   "battery": {
+    "states": {
+      "warning": 25,
+      "critical": 12
+    },
     "format": "{capacity}% {icon}",
     "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"]
   },
@@ -48,7 +110,8 @@
   },
   "custom/showdesktop": {
     "format": " ",
-    "tooltip-format": "Show Desktop (Win+D)",
-    "on-click": "sh -c 'command -v wtype >/dev/null 2>&1 && wtype -M logo d -m logo'"
+    "tooltip-format": "Show Desktop (Win+D) · Right-click: Lock (Win+L)",
+    "on-click": "sh -c 'command -v wtype >/dev/null 2>&1 && wtype -M logo d -m logo'",
+    "on-click-right": "telos-ultra-ctl lock"
   }
 }

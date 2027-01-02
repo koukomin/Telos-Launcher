@@ -90,6 +90,8 @@ public partial class MainWindow : Window
     public MainWindow(string? startupPackage, bool? startupWindowed, string? installApkPath = null, string? openUri = null, string? instanceName = null)
     {
         InitializeComponent();
+        Opened += (_, _) => ApplyAdaptiveWindowBounds();
+        SizeChanged += (_, e) => UpdateResponsiveLayout(e.NewSize.Width);
         VmDisplayHost.LostFocus += async (_, _) => await ReleaseDisplayKeysAsync();
         Deactivated += async (_, _) => await ReleaseDisplayKeysAsync();
         _startupPackage = startupPackage;
@@ -3323,10 +3325,11 @@ public partial class MainWindow : Window
             SidebarPanel.IsVisible = true;
             RootGrid.ColumnDefinitions[0].Width = new GridLength(236);
             MainContentHost.Margin = new Thickness(22, 18);
-            MinWidth = 920;
-            MinHeight = 620;
-            Width = Math.Max(920, _savedWinWidth);
-            Height = Math.Max(620, _savedWinHeight);
+            var (workW, workH) = GetLogicalWorkingArea();
+            MinWidth = Math.Min(640, Math.Max(480, workW - 32));
+            MinHeight = Math.Min(420, Math.Max(360, workH - 32));
+            Width = Math.Clamp(_savedWinWidth, MinWidth, Math.Max(MinWidth, workW - 20));
+            Height = Math.Clamp(_savedWinHeight, MinHeight, Math.Max(MinHeight, workH - 20));
             TbMiniPhoneBtn.Content = "Mini-Phone";
         }
     }
@@ -3387,11 +3390,13 @@ public partial class MainWindow : Window
                 TextWrapping = TextWrapping.Wrap, MaxHeight = 240 });
         var buttons = new WrapPanel { Orientation = Orientation.Horizontal };
         panel.Children.Add(buttons);
+        var (dWorkW, dWorkH) = GetLogicalWorkingArea();
         var dialog = new Window
         {
-            Title = title, Width = 560, SizeToContent = SizeToContent.Height, CanResize = false,
+            Title = title, Width = Math.Min(560, Math.Max(320, dWorkW - 40)), MaxHeight = Math.Max(280, dWorkH * 0.85),
+            SizeToContent = SizeToContent.Height, CanResize = true,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Content = panel,
+            Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, AllowAutoHide = false },
         };
         foreach (var choice in choices)
         {
@@ -4789,10 +4794,12 @@ public partial class MainWindow : Window
         {
             AppendLog(ex.Message);
             if (!IsVisible) { Show(); WindowState = WindowState.Normal; Activate(); }
+            var (sWorkW, sWorkH) = GetLogicalWorkingArea();
             var dialog = new Window
             {
                 Title = Localization.T("shutdown_force_title"),
-                Width = 480, SizeToContent = SizeToContent.Height, CanResize = false,
+                Width = Math.Min(480, Math.Max(320, sWorkW - 40)), MaxHeight = Math.Max(240, sWorkH * 0.80),
+                SizeToContent = SizeToContent.Height, CanResize = true,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner
             };
             var keep = new Button { Content = Localization.T("shutdown_keep_running"), IsDefault = true, IsCancel = true };
@@ -4866,6 +4873,85 @@ public partial class MainWindow : Window
         if (_trayIcon != null) _trayIcon.IsVisible = false;
         _vm.Dispose();
         base.OnClosing(e);
+    }
+
+    private (double Width, double Height) GetLogicalWorkingArea()
+    {
+        try
+        {
+            var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
+            if (screen != null)
+            {
+                var scale = screen.Scaling > 0.1 ? screen.Scaling : 1.0;
+                var wa = screen.WorkingArea;
+                if (wa.Width > 0 && wa.Height > 0)
+                    return (wa.Width / scale, wa.Height / scale);
+            }
+        }
+        catch { }
+        return (1280, 720);
+    }
+
+    private void ApplyAdaptiveWindowBounds()
+    {
+        try
+        {
+            var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
+            if (screen == null) return;
+            var scale = screen.Scaling > 0.1 ? screen.Scaling : 1.0;
+            var wa = screen.WorkingArea;
+            var workW = wa.Width > 0 ? wa.Width / scale : 1280;
+            var workH = wa.Height > 0 ? wa.Height / scale : 720;
+
+            WizardCardBorder.MaxHeight = Math.Max(320, workH - 48);
+            WizardCardBorder.MaxWidth = Math.Max(320, Math.Min(610, workW - 36));
+
+            if (workW < 1024 || workH < 660)
+            {
+                MinWidth = Math.Min(640, Math.Max(480, workW - 24));
+                MinHeight = Math.Min(420, Math.Max(360, workH - 24));
+                WindowState = WindowState.Maximized;
+                UpdateResponsiveLayout(workW);
+                return;
+            }
+
+            var targetW = Math.Clamp(workW * 0.90, 640, Math.Min(1280, workW - 24));
+            var targetH = Math.Clamp(workH * 0.88, 420, Math.Min(800, workH - 24));
+            MinWidth = Math.Min(640, targetW);
+            MinHeight = Math.Min(420, targetH);
+            Width = targetW;
+            Height = targetH;
+            _savedWinWidth = targetW;
+            _savedWinHeight = targetH;
+
+            var pxX = wa.X + (int)Math.Round((wa.Width - targetW * scale) / 2.0);
+            var pxY = wa.Y + (int)Math.Round((wa.Height - targetH * scale) / 2.0);
+            Position = new PixelPoint(Math.Max(wa.X, pxX), Math.Max(wa.Y, pxY));
+            UpdateResponsiveLayout(targetW);
+        }
+        catch { }
+    }
+
+    private void UpdateResponsiveLayout(double width)
+    {
+        if (_isMiniPhoneMode || _isFullscreen) return;
+        if (width <= 0) return;
+
+        if (width >= 1100)
+        {
+            RootGrid.ColumnDefinitions[0].Width = new GridLength(236);
+            MainContentHost.Margin = new Thickness(22, 18);
+        }
+        else if (width >= 820)
+        {
+            RootGrid.ColumnDefinitions[0].Width = new GridLength(188);
+            MainContentHost.Margin = new Thickness(14, 12);
+        }
+        else
+        {
+            RootGrid.ColumnDefinitions[0].Width = new GridLength(156);
+            MainContentHost.Margin = new Thickness(10, 10);
+        }
     }
 
     private static string Capitalize(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s[1..];

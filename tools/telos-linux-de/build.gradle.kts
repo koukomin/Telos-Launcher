@@ -1,21 +1,17 @@
 plugins {
     kotlin("jvm") version "2.1.0"
-    kotlin("plugin.compose") version "2.1.0"
-    id("org.jetbrains.compose") version "1.7.3"
+    id("org.jetbrains.compose") version "1.7.1"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.1.0"
     application
 }
 
-group = "com.dimitris.telos"
+group = "com.dimitris.telos.desktop"
 version = (project.findProperty("telosVersion") as String?) ?: "1.0.0"
 
 repositories {
     google()
     mavenCentral()
     maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
-}
-
-kotlin {
-    jvmToolchain(21)
 }
 
 dependencies {
@@ -26,14 +22,13 @@ dependencies {
 }
 
 private val lowRamJvmArgs = listOf(
-    "-XX:+UseSerialGC",
     "-Xms32m",
-    "-Xmx192m",
-    "-XX:MinHeapFreeRatio=10",
-    "-XX:MaxHeapFreeRatio=25",
-    "-XX:+CompactStrings",
-    "-XX:+TieredCompilation",
-    "-XX:TieredStopAtLevel=1",
+    "-Xmx256m",
+    "-XX:+UseSerialGC",
+    "-XX:MaxHeapFreeRatio=35",
+    "-XX:MinHeapFreeRatio=15",
+    "-XX:+UseStringDeduplication",
+    "-XX:+ExitOnOutOfMemoryError",
 )
 
 application {

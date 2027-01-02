@@ -2,7 +2,7 @@
 <labwc_config>
   <core>
     <decoration>server</decoration>
-    <gap>6</gap>
+    <gap>8</gap>
     <adaptiveSync>yes</adaptiveSync>
     <allowTearing>no</allowTearing>
     <autoEnableOutputs>yes</autoEnableOutputs>
@@ -16,32 +16,32 @@
 
   <theme>
     <name>TelosWin11Dark</name>
-    <cornerRadius>10</cornerRadius>
+    <cornerRadius>12</cornerRadius>
     <dropShadows>yes</dropShadows>
     <titlebar>
       <layout>icon:iconify,max,close</layout>
       <showTitle>yes</showTitle>
     </titlebar>
     <font place="ActiveWindow">
-      <name>Segoe UI, Inter, Noto Sans</name>
+      <name>Inter, Segoe UI, Noto Sans</name>
       <size>10</size>
       <slant>normal</slant>
       <weight>semibold</weight>
     </font>
     <font place="InactiveWindow">
-      <name>Segoe UI, Inter, Noto Sans</name>
+      <name>Inter, Segoe UI, Noto Sans</name>
       <size>10</size>
       <slant>normal</slant>
       <weight>normal</weight>
     </font>
     <font place="MenuItem">
-      <name>Segoe UI, Inter, Noto Sans</name>
+      <name>Inter, Segoe UI, Noto Sans</name>
       <size>10</size>
       <slant>normal</slant>
       <weight>normal</weight>
     </font>
     <font place="OnScreenDisplay">
-      <name>Segoe UI, Inter, Noto Sans</name>
+      <name>Inter, Segoe UI, Noto Sans</name>
       <size>10</size>
       <slant>normal</slant>
       <weight>medium</weight>
@@ -56,15 +56,15 @@
   </resistance>
 
   <snapping>
-    <range>16</range>
+    <range>18</range>
     <topMaximize>yes</topMaximize>
     <notifyClient>always</notifyClient>
     <overlay enabled="yes">
-      <delay inner="250" outer="250" />
+      <delay inner="200" outer="200" />
     </overlay>
   </snapping>
 
-  <!-- Windows 11 Snap Layouts regions -->
+  <!-- Snap Layouts regions (Halves, Quarters, Asymmetric, Ultrawide Thirds, Focus Center) -->
   <regions>
     <region name="win11-left" x="0%" y="0%" width="50%" height="100%" />
     <region name="win11-right" x="50%" y="0%" width="50%" height="100%" />
@@ -74,6 +74,10 @@
     <region name="win11-bottom-right" x="50%" y="50%" width="50%" height="50%" />
     <region name="win11-two-thirds" x="0%" y="0%" width="67%" height="100%" />
     <region name="win11-one-third" x="67%" y="0%" width="33%" height="100%" />
+    <region name="ultra-left-third" x="0%" y="0%" width="33%" height="100%" />
+    <region name="ultra-center-third" x="33%" y="0%" width="34%" height="100%" />
+    <region name="ultra-right-third" x="67%" y="0%" width="33%" height="100%" />
+    <region name="ultra-center-wide" x="15%" y="5%" width="70%" height="90%" />
   </regions>
 
   <desktops number="4" prefix="Desktop " />
@@ -84,10 +88,10 @@
 
   <keyboard>
     <default />
-    <repeatRate>30</repeatRate>
-    <repeatDelay>350</repeatDelay>
+    <repeatRate>35</repeatRate>
+    <repeatDelay>280</repeatDelay>
 
-    <!-- Windows 11 Snap & Window Management -->
+    <!-- Windows 11 Snap & Ultrawide Thirds -->
     <keybind key="W-Left">
       <action name="SnapToRegion" region="win11-left" />
     </keybind>
@@ -118,11 +122,23 @@
     <keybind key="W-4">
       <action name="SnapToRegion" region="win11-bottom-right" />
     </keybind>
+    <keybind key="W-S-1">
+      <action name="SnapToRegion" region="ultra-left-third" />
+    </keybind>
+    <keybind key="W-S-2">
+      <action name="SnapToRegion" region="ultra-center-third" />
+    </keybind>
+    <keybind key="W-S-3">
+      <action name="SnapToRegion" region="ultra-right-third" />
+    </keybind>
+    <keybind key="W-c">
+      <action name="SnapToRegion" region="ultra-center-wide" />
+    </keybind>
     <keybind key="W-z">
       <action name="ToggleMaximize" />
     </keybind>
 
-    <!-- Alt+Tab Win11 Switcher -->
+    <!-- Alt+Tab Switcher & Close -->
     <keybind key="A-Tab">
       <action name="NextWindow" />
     </keybind>
@@ -133,7 +149,7 @@
       <action name="Close" />
     </keybind>
 
-    <!-- Virtual Desktops (Win+Ctrl+Left/Right like Windows 11) -->
+    <!-- Virtual Desktops -->
     <keybind key="W-C-Right">
       <action name="GoToDesktop" to="right" />
     </keybind>
@@ -141,7 +157,7 @@
       <action name="GoToDesktop" to="left" />
     </keybind>
 
-    <!-- Show Desktop / Core Actions -->
+    <!-- Ultra Productivity Actions -->
     <keybind key="W-d">
       <action name="ToggleShowDesktop" />
     </keybind>
@@ -150,6 +166,21 @@
     </keybind>
     <keybind key="W-Return">
       <action name="Execute" command="sh -c 'for t in foot kitty alacritty gnome-terminal konsole xfce4-terminal xterm; do command -v $t &gt;/dev/null 2&gt;&amp;1 &amp;&amp; exec $t; done'" />
+    </keybind>
+    <keybind key="W-space">
+      <action name="Execute" command="sh -c 'command -v fuzzel &gt;/dev/null 2&gt;&amp;1 &amp;&amp; exec fuzzel; command -v rofi &gt;/dev/null 2&gt;&amp;1 &amp;&amp; exec rofi -show drun; exec /usr/local/bin/telos-desktop --session'" />
+    </keybind>
+    <keybind key="W-v">
+      <action name="Execute" command="sh -c 'command -v telos-ultra-ctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; exec telos-ultra-ctl clip-pick'" />
+    </keybind>
+    <keybind key="W-l">
+      <action name="Execute" command="sh -c 'command -v telos-ultra-ctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; exec telos-ultra-ctl lock'" />
+    </keybind>
+    <keybind key="W-n">
+      <action name="Execute" command="sh -c 'command -v telos-ultra-ctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; exec telos-ultra-ctl toggle-dnd'" />
+    </keybind>
+    <keybind key="W-g">
+      <action name="Execute" command="sh -c 'command -v telos-ultra-ctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; exec telos-ultra-ctl game-mode'" />
     </keybind>
     <keybind key="W-r">
       <action name="Execute" command="/usr/local/bin/telos-desktop --session" />
@@ -160,22 +191,40 @@
     <keybind key="Print">
       <action name="Execute" command="sh -c 'mkdir -p &quot;$HOME/Pictures/Screenshots&quot; &amp;&amp; command -v grim &gt;/dev/null 2&gt;&amp;1 &amp;&amp; grim &quot;$HOME/Pictures/Screenshots/Telos-$(date +%Y%m%d-%H%M%S).png&quot;'" />
     </keybind>
+    <keybind key="W-S-s">
+      <action name="Execute" command="sh -c 'command -v telos-ultra-ctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; exec telos-ultra-ctl region-shot'" />
+    </keybind>
+    <keybind key="W-S-r">
+      <action name="Execute" command="sh -c 'command -v telos-ultra-ctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; exec telos-ultra-ctl record-screen'" />
+    </keybind>
+    <keybind key="W-C-r">
+      <action name="Execute" command="sh -c 'command -v telos-ultra-ctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; exec telos-ultra-ctl record-region'" />
+    </keybind>
 
     <!-- Media & Brightness Keys -->
     <keybind key="XF86AudioRaiseVolume">
-      <action name="Execute" command="sh -c 'command -v wpctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+'"/>
+      <action name="Execute" command="sh -c 'command -v wpctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+'" />
     </keybind>
     <keybind key="XF86AudioLowerVolume">
-      <action name="Execute" command="sh -c 'command -v wpctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-'"/>
+      <action name="Execute" command="sh -c 'command -v wpctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-'" />
     </keybind>
     <keybind key="XF86AudioMute">
-      <action name="Execute" command="sh -c 'command -v wpctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'"/>
+      <action name="Execute" command="sh -c 'command -v wpctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'" />
+    </keybind>
+    <keybind key="XF86AudioPlay">
+      <action name="Execute" command="sh -c 'command -v playerctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; playerctl play-pause'" />
+    </keybind>
+    <keybind key="XF86AudioNext">
+      <action name="Execute" command="sh -c 'command -v playerctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; playerctl next'" />
+    </keybind>
+    <keybind key="XF86AudioPrev">
+      <action name="Execute" command="sh -c 'command -v playerctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; playerctl previous'" />
     </keybind>
     <keybind key="XF86MonBrightnessUp">
-      <action name="Execute" command="sh -c 'command -v brightnessctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; brightnessctl set +5%'"/>
+      <action name="Execute" command="sh -c 'command -v brightnessctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; brightnessctl set +5%'" />
     </keybind>
     <keybind key="XF86MonBrightnessDown">
-      <action name="Execute" command="sh -c 'command -v brightnessctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; brightnessctl set 5%-'"/>
+      <action name="Execute" command="sh -c 'command -v brightnessctl &gt;/dev/null 2&gt;&amp;1 &amp;&amp; brightnessctl set 5%-'" />
     </keybind>
   </keyboard>
 
@@ -216,7 +265,7 @@
       <action name="Maximize" />
     </windowRule>
 
-    <!-- Waydroid Android container windows get crisp Windows 11 rounded frames -->
+    <!-- Waydroid Android container windows get crisp rounded frames -->
     <windowRule identifier="Waydroid*" serverDecoration="yes">
       <action name="MoveTo" x="center" y="center" />
     </windowRule>
@@ -229,7 +278,31 @@
       <action name="MoveTo" x="center" y="center" />
     </windowRule>
 
-    <!-- Dialogs center naturally like Windows 11 -->
+    <!-- Utility popups center cleanly -->
+    <windowRule identifier="pavucontrol*" serverDecoration="yes">
+      <action name="MoveTo" x="center" y="center" />
+    </windowRule>
+    <windowRule identifier="blueman-manager*" serverDecoration="yes">
+      <action name="MoveTo" x="center" y="center" />
+    </windowRule>
+    <windowRule identifier="nm-connection-editor*" serverDecoration="yes">
+      <action name="MoveTo" x="center" y="center" />
+    </windowRule>
+
+    <!-- Browser Picture-in-Picture stays on top -->
+    <windowRule title="Picture-in-Picture" serverDecoration="no">
+      <action name="ToggleAlwaysOnTop" />
+    </windowRule>
+
+    <!-- Games & fullscreen media skip decorations cleanly -->
+    <windowRule identifier="steam_app_*" serverDecoration="no">
+      <action name="Maximize" />
+    </windowRule>
+    <windowRule identifier="gamescope" serverDecoration="no">
+      <action name="Maximize" />
+    </windowRule>
+
+    <!-- Dialogs center naturally -->
     <windowRule type="dialog">
       <action name="MoveTo" x="center" y="center" />
     </windowRule>
