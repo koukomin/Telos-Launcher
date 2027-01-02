@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">节目指南</string>
+    <string name="tvcinema_guide_empty_title">暂无节目指南</string>
+    <string name="tvcinema_guide_empty_text">当您的频道有节目数据时，指南将显示在此处。目前仅为希腊频道提供，可在“国家/地区”中启用。</string>
+    <string name="tvcinema_guide_open_countries">打开国家/地区</string>
+    <string name="tvcinema_remind">提醒我</string>
+    <string name="tvcinema_pip">画中画</string>
+    <string name="tvcinema_now">正在播放</string>
+    <string name="tvcinema_next">接下来</string>
+</resources>

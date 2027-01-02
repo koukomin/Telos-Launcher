@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Телепрограма</string>
+    <string name="tvcinema_guide_empty_title">Телепрограми поки немає</string>
+    <string name="tvcinema_guide_empty_text">Телепрограма з’явиться тут, коли будуть доступні дані про передачі ваших каналів. Наразі вона доступна для грецьких каналів, її можна ввімкнути в розділі «Країни».</string>
+    <string name="tvcinema_guide_open_countries">Відкрити «Країни»</string>
+    <string name="tvcinema_remind">Нагадати мені</string>
+    <string name="tvcinema_pip">Зображення в зображенні</string>
+    <string name="tvcinema_now">Зараз</string>
+    <string name="tvcinema_next">Далі</string>
+</resources>

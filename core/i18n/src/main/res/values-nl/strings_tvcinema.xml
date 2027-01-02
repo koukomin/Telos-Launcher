@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Programmagids</string>
+    <string name="tvcinema_guide_empty_title">Nog geen programmagids</string>
+    <string name="tvcinema_guide_empty_text">De gids verschijnt hier zodra er programmagegevens voor je zenders beschikbaar zijn. Deze is momenteel beschikbaar voor Griekse zenders en kan worden ingeschakeld bij Landen.</string>
+    <string name="tvcinema_guide_open_countries">Open Landen</string>
+    <string name="tvcinema_remind">Herinner mij</string>
+    <string name="tvcinema_pip">Beeld-in-beeld</string>
+    <string name="tvcinema_now">Nu</string>
+    <string name="tvcinema_next">Hierna</string>
+</resources>

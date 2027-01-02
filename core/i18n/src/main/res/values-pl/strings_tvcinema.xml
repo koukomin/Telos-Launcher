@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Przewodnik po programach</string>
+    <string name="tvcinema_guide_empty_title">Brak przewodnika po programach</string>
+    <string name="tvcinema_guide_empty_text">Przewodnik pojawi się tutaj, gdy dostępne będą dane o programach Twoich kanałów. Obecnie jest dostępny dla kanałów greckich i można go włączyć w sekcji Kraje.</string>
+    <string name="tvcinema_guide_open_countries">Otwórz Kraje</string>
+    <string name="tvcinema_remind">Przypomnij mi</string>
+    <string name="tvcinema_pip">Obraz w obrazie</string>
+    <string name="tvcinema_now">Teraz</string>
+    <string name="tvcinema_next">Następnie</string>
+</resources>

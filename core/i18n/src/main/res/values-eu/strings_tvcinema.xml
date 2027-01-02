@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Programazio gida</string>
+    <string name="tvcinema_guide_empty_title">Oraindik ez dago programazio gidarik</string>
+    <string name="tvcinema_guide_empty_text">Gida hemen agertuko da zure kanalen programazio datuak eskuragarri daudenean. Oraingoz Greziako kanaletarako dago eskuragarri, eta Herrialdeak atalean aktiba daiteke.</string>
+    <string name="tvcinema_guide_open_countries">Ireki Herrialdeak</string>
+    <string name="tvcinema_remind">Gogorarazi</string>
+    <string name="tvcinema_pip">Irudia irudiaren barruan</string>
+    <string name="tvcinema_now">Orain</string>
+    <string name="tvcinema_next">Hurrengoa</string>
+</resources>

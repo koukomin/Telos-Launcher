@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Programų gidas</string>
+    <string name="tvcinema_guide_empty_title">Programų gido dar nėra</string>
+    <string name="tvcinema_guide_empty_text">Gidas čia bus rodomas, kai bus prieinami jūsų kanalų laidų duomenys. Šiuo metu jis prieinamas Graikijos kanalams ir gali būti įjungtas skiltyje Šalys.</string>
+    <string name="tvcinema_guide_open_countries">Atverti Šalis</string>
+    <string name="tvcinema_remind">Priminti man</string>
+    <string name="tvcinema_pip">Vaizdas vaizde</string>
+    <string name="tvcinema_now">Dabar</string>
+    <string name="tvcinema_next">Toliau</string>
+</resources>

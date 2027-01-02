@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">מדריך שידורים</string>
+    <string name="tvcinema_guide_empty_title">אין עדיין מדריך שידורים</string>
+    <string name="tvcinema_guide_empty_text">המדריך יופיע כאן כשיהיו נתוני שידורים זמינים לערוצים שלך. הוא זמין כעת לערוצים יווניים ואפשר להפעיל אותו בקטע המדינות.</string>
+    <string name="tvcinema_guide_open_countries">פתיחת מדינות</string>
+    <string name="tvcinema_remind">להזכיר לי</string>
+    <string name="tvcinema_pip">תמונה בתוך תמונה</string>
+    <string name="tvcinema_now">עכשיו</string>
+    <string name="tvcinema_next">בהמשך</string>
+</resources>

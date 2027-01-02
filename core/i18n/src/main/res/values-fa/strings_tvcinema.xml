@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">راهنمای برنامه‌ها</string>
+    <string name="tvcinema_guide_empty_title">هنوز راهنمای برنامه‌ای وجود ندارد</string>
+    <string name="tvcinema_guide_empty_text">هنگامی که اطلاعات برنامه‌های کانال‌های شما در دسترس باشد، راهنما در اینجا نمایش داده می‌شود. در حال حاضر برای کانال‌های یونانی ارائه می‌شود و می‌توان آن را در بخش کشورها فعال کرد.</string>
+    <string name="tvcinema_guide_open_countries">باز کردن کشورها</string>
+    <string name="tvcinema_remind">به من یادآوری کن</string>
+    <string name="tvcinema_pip">تصویر در تصویر</string>
+    <string name="tvcinema_now">اکنون</string>
+    <string name="tvcinema_next">بعدی</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Ohjelmaopas</string>
+    <string name="tvcinema_guide_empty_title">Ohjelmaopasta ei vielä ole</string>
+    <string name="tvcinema_guide_empty_text">Opas näkyy tässä, kun kanaviesi ohjelmatiedot ovat saatavilla. Se on tällä hetkellä saatavilla kreikkalaisille kanaville, ja sen voi ottaa käyttöön Maat-osiossa.</string>
+    <string name="tvcinema_guide_open_countries">Avaa Maat</string>
+    <string name="tvcinema_remind">Muistuta minua</string>
+    <string name="tvcinema_pip">Kuva kuvassa</string>
+    <string name="tvcinema_now">Nyt</string>
+    <string name="tvcinema_next">Seuraavaksi</string>
+</resources>

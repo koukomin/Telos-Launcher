@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Guía de programación</string>
+    <string name="tvcinema_guide_empty_title">Aún no hay guía de programación</string>
+    <string name="tvcinema_guide_empty_text">La guía aparecerá aquí cuando haya datos de programación de tus canales. Actualmente está disponible para los canales griegos y se puede activar en Países.</string>
+    <string name="tvcinema_guide_open_countries">Abrir Países</string>
+    <string name="tvcinema_remind">Recordármelo</string>
+    <string name="tvcinema_pip">Imagen en imagen</string>
+    <string name="tvcinema_now">Ahora</string>
+    <string name="tvcinema_next">A continuación</string>
+</resources>

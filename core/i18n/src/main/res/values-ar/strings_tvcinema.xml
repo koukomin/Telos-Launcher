@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">دليل البرامج</string>
+    <string name="tvcinema_guide_empty_title">لا يوجد دليل برامج بعد</string>
+    <string name="tvcinema_guide_empty_text">يظهر الدليل هنا عند توفر بيانات البرامج لقنواتك. وهو متاح حاليًا للقنوات اليونانية ويمكن تفعيله من قسم البلدان.</string>
+    <string name="tvcinema_guide_open_countries">فتح البلدان</string>
+    <string name="tvcinema_remind">ذكّرني</string>
+    <string name="tvcinema_pip">صورة داخل صورة</string>
+    <string name="tvcinema_now">الآن</string>
+    <string name="tvcinema_next">التالي</string>
+</resources>

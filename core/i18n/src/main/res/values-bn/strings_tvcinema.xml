@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">অনুষ্ঠানসূচি</string>
+    <string name="tvcinema_guide_empty_title">এখনও অনুষ্ঠানসূচি নেই</string>
+    <string name="tvcinema_guide_empty_text">আপনার চ্যানেলগুলোর অনুষ্ঠানের তথ্য পাওয়া গেলে এখানে অনুষ্ঠানসূচি দেখা যাবে। বর্তমানে এটি গ্রিক চ্যানেলের জন্য উপলভ্য এবং দেশসমূহ বিভাগ থেকে চালু করা যায়।</string>
+    <string name="tvcinema_guide_open_countries">দেশসমূহ খুলুন</string>
+    <string name="tvcinema_remind">আমাকে মনে করিয়ে দিন</string>
+    <string name="tvcinema_pip">ছবির মধ্যে ছবি</string>
+    <string name="tvcinema_now">এখন</string>
+    <string name="tvcinema_next">পরবর্তী</string>
+</resources>

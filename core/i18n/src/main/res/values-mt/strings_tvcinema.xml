@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Gwida tal-programmi</string>
+    <string name="tvcinema_guide_empty_title">Għad m’hemmx gwida tal-programmi</string>
+    <string name="tvcinema_guide_empty_text">Il-gwida tidher hawn meta tkun disponibbli d-data tal-programmi għall-kanali tiegħek. Bħalissa hija disponibbli għall-kanali Griegi u tista’ tattivaha fit-taqsima Pajjiżi.</string>
+    <string name="tvcinema_guide_open_countries">Iftaħ Pajjiżi</string>
+    <string name="tvcinema_remind">Fakkarni</string>
+    <string name="tvcinema_pip">Stampa fi stampa</string>
+    <string name="tvcinema_now">Issa</string>
+    <string name="tvcinema_next">Li jmiss</string>
+</resources>

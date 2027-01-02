@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">ผังรายการ</string>
+    <string name="tvcinema_guide_empty_title">ยังไม่มีผังรายการ</string>
+    <string name="tvcinema_guide_empty_text">ผังรายการจะแสดงที่นี่เมื่อมีข้อมูลรายการสำหรับช่องของคุณ ขณะนี้รองรับช่องของกรีซและเปิดใช้งานได้ในเมนูประเทศ</string>
+    <string name="tvcinema_guide_open_countries">เปิดเมนูประเทศ</string>
+    <string name="tvcinema_remind">เตือนฉัน</string>
+    <string name="tvcinema_pip">ภาพซ้อนภาพ</string>
+    <string name="tvcinema_now">ขณะนี้</string>
+    <string name="tvcinema_next">ถัดไป</string>
+</resources>

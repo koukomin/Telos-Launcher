@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">편성표</string>
+    <string name="tvcinema_guide_empty_title">아직 편성표가 없습니다</string>
+    <string name="tvcinema_guide_empty_text">채널의 프로그램 정보가 제공되면 여기에 편성표가 표시됩니다. 현재 그리스 채널에서 사용할 수 있으며 국가 메뉴에서 켤 수 있습니다.</string>
+    <string name="tvcinema_guide_open_countries">국가 열기</string>
+    <string name="tvcinema_remind">알림 받기</string>
+    <string name="tvcinema_pip">화면 속 화면</string>
+    <string name="tvcinema_now">현재</string>
+    <string name="tvcinema_next">다음</string>
+</resources>

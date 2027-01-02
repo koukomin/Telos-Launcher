@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Programmübersicht</string>
+    <string name="tvcinema_guide_empty_title">Noch keine Programmübersicht</string>
+    <string name="tvcinema_guide_empty_text">Die Übersicht erscheint hier, sobald Programmdaten für deine Sender verfügbar sind. Derzeit ist sie für griechische Sender verfügbar und kann unter „Länder“ aktiviert werden.</string>
+    <string name="tvcinema_guide_open_countries">Länder öffnen</string>
+    <string name="tvcinema_remind">Erinnern</string>
+    <string name="tvcinema_pip">Bild-in-Bild</string>
+    <string name="tvcinema_now">Jetzt</string>
+    <string name="tvcinema_next">Als Nächstes</string>
+</resources>

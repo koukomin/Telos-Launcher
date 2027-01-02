@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Programguide</string>
+    <string name="tvcinema_guide_empty_title">Ingen programguide endnu</string>
+    <string name="tvcinema_guide_empty_text">Guiden vises her, når der er programdata til dine kanaler. Den findes i øjeblikket til græske kanaler og kan aktiveres under Lande.</string>
+    <string name="tvcinema_guide_open_countries">Åbn Lande</string>
+    <string name="tvcinema_remind">Mind mig om det</string>
+    <string name="tvcinema_pip">Billede i billede</string>
+    <string name="tvcinema_now">Nu</string>
+    <string name="tvcinema_next">Næste</string>
+</resources>

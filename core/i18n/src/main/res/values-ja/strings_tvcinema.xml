@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">番組表</string>
+    <string name="tvcinema_guide_empty_title">番組表はまだありません</string>
+    <string name="tvcinema_guide_empty_text">チャンネルの番組データが利用可能になると、ここに番組表が表示されます。現在はギリシャのチャンネルに対応しており、「国」から有効にできます。</string>
+    <string name="tvcinema_guide_open_countries">「国」を開く</string>
+    <string name="tvcinema_remind">リマインダーを設定</string>
+    <string name="tvcinema_pip">ピクチャー イン ピクチャー</string>
+    <string name="tvcinema_now">放送中</string>
+    <string name="tvcinema_next">次の番組</string>
+</resources>

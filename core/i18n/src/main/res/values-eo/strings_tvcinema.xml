@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tvcinema_view_guide">Programgvidilo</string>
+    <string name="tvcinema_guide_empty_title">Ankoraŭ neniu programgvidilo</string>
+    <string name="tvcinema_guide_empty_text">La gvidilo aperos ĉi tie kiam programdatumoj disponeblos por viaj kanaloj. Nuntempe ĝi disponeblas por grekaj kanaloj kaj eblas ŝalti ĝin en Landoj.</string>
+    <string name="tvcinema_guide_open_countries">Malfermi Landojn</string>
+    <string name="tvcinema_remind">Memorigu min</string>
+    <string name="tvcinema_pip">Bildo en bildo</string>
+    <string name="tvcinema_now">Nun</string>
+    <string name="tvcinema_next">Sekve</string>
+</resources>
