@@ -1,4 +1,5 @@
 using System.IO;
+using System.Runtime.InteropServices;
 
 using GpuText = Telos.AndroidVm.VmGraphicsText;
 using GpuId = Telos.AndroidVm.VmGraphicsTextId;
@@ -43,6 +44,26 @@ public static class GpuAudioEngine
         return new GpuProbeResult(hasRender, hasUdmabuf, supportsGl, supportsVenus, "virtio-2d", summary);
     }
 
+    [DllImport("winmm.dll")]
+    private static extern uint waveOutGetNumDevs();
+
+    [DllImport("winmm.dll")]
+    private static extern uint waveInGetNumDevs();
+
+    private static bool HasWindowsAudioOutput()
+    {
+        if (!PlatformInfo.IsWindows) return true;
+        try { return waveOutGetNumDevs() > 0; }
+        catch { return false; }
+    }
+
+    private static bool HasWindowsAudioInput()
+    {
+        if (!PlatformInfo.IsWindows) return true;
+        try { return waveInGetNumDevs() > 0; }
+        catch { return false; }
+    }
+
     private static bool HasRenderNode()
     {
         if (!PlatformInfo.IsLinux) return false;
@@ -71,18 +92,34 @@ public static class GpuAudioEngine
         if (backend is not ("pipewire" or "pa" or "alsa" or "dsound" or "coreaudio" or "sdl" or "none"))
             backend = "none";
 
-        var micFlags = cfg.EnableMicPassthrough ? ",in.frequency=48000,in.channels=1" : "";
+        // On Windows, QEMU's DirectSound backend crashes on startup if no capture/recording
+        // device is available (or blocked by privacy settings) whenever a duplex/capture codec
+        // is attached. Probe endpoints safely and use playback-only hda-output when mic is off.
+        if (PlatformInfo.IsWindows && backend == "dsound" && !HasWindowsAudioOutput())
+            backend = "none";
+
+        var useCapture = cfg.EnableMicPassthrough && (!PlatformInfo.IsWindows || HasWindowsAudioInput());
+        var micFlags = useCapture ? ",in.frequency=48000,in.channels=1" : "";
         var audioDevObj = backend == "none"
             ? "-audiodev none,id=snd0 "
             : $"-audiodev {backend},id=snd0,out.frequency=48000{micFlags} ";
 
+        if (PlatformInfo.IsWindows && backend == "dsound" && !useCapture && !PlatformInfo.IsArm64)
+            return audioDevObj + "-device ich9-intel-hda -device hda-output,audiodev=snd0 ";
+
+        if (backend == "none")
+        {
+            if (PlatformInfo.IsArm64) return string.Empty;
+            return audioDevObj + "-device ich9-intel-hda -device hda-output,audiodev=snd0 ";
+        }
+
         if (QemuSupportsDevice(qemuPath, "virtio-sound-pci"))
             return audioDevObj + "-device virtio-sound-pci,audiodev=snd0 ";
-
         if (PlatformInfo.IsArm64)
             return string.Empty;
-
-        return audioDevObj + "-device ich9-intel-hda -device hda-duplex,audiodev=snd0 ";
+        return audioDevObj + (useCapture
+            ? "-device ich9-intel-hda -device hda-duplex,audiodev=snd0 "
+            : "-device ich9-intel-hda -device hda-output,audiodev=snd0 ");
     }
 
     private static string DetectLinuxAudioBackend()
