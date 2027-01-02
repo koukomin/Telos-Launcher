@@ -721,6 +721,88 @@ class UiSettings internal constructor(
         }
     }
 
+    val onboardingState
+        get() = launcherDataStore.data.map { it.home.onboardingState }.distinctUntilChanged()
+
+    val onboardingStep
+        get() = launcherDataStore.data.map { it.home.onboardingStep }.distinctUntilChanged()
+
+    val onboardingSkippedSteps
+        get() = launcherDataStore.data.map { it.home.onboardingSkippedSteps }.distinctUntilChanged()
+
+    // Read wizard state from one DataStore emission, not independent flows with initial defaults.
+    val onboardingProgress
+        get() = launcherDataStore.data.map { it.home }.distinctUntilChanged()
+
+    /** Apply only the fields changed by a preset, and save their prior values in the same write. */
+    suspend fun applyOnboardingLayout(
+        previousTheme: String,
+        iconShape: IconShape,
+        columns: Int,
+        iconSize: Int,
+        labels: Boolean,
+        dock: Boolean,
+        dockColumns: Int,
+    ): String {
+        var snapshot = ""
+        launcherDataStore.updateAndWait { current ->
+            snapshot = previousTheme + "||" + listOf(
+                current.icons.iconsShape.name, current.grid.gridColumnCount,
+                current.grid.gridIconSize, current.grid.gridLabels,
+                current.home.homeScreenDock, current.home.homeScreenDockColumns,
+            ).joinToString("|")
+            current.copy(
+                icons = current.icons.copy(iconsShape = iconShape),
+                grid = current.grid.copy(gridColumnCount = columns, gridIconSize = iconSize, gridLabels = labels),
+                home = current.home.copy(homeScreenDock = dock, homeScreenDockColumns = dockColumns,
+                    onboardingPreviousLook = snapshot),
+            )
+        }
+        return snapshot
+    }
+
+    /** Restore exactly the preset-owned settings; do not overwrite unrelated launcher data. */
+    suspend fun restoreOnboardingLayout(snapshot: String) {
+        require(snapshot.length <= 512)
+        val fields = snapshot.substringAfter("||", "").split('|')
+        require(fields.size == 6)
+        val shape = IconShape.valueOf(fields[0])
+        val columns = fields[1].toInt()
+        val iconSize = fields[2].toInt()
+        val labels = fields[3].toBooleanStrict()
+        val dock = fields[4].toBooleanStrict()
+        val dockColumns = fields[5].toInt()
+        require(columns > 0 && iconSize > 0 && dockColumns > 0)
+        launcherDataStore.updateAndWait { current ->
+            require(current.home.onboardingPreviousLook == snapshot)
+            current.copy(
+                icons = current.icons.copy(iconsShape = shape),
+                grid = current.grid.copy(gridColumnCount = columns, gridIconSize = iconSize, gridLabels = labels),
+                home = current.home.copy(homeScreenDock = dock, homeScreenDockColumns = dockColumns,
+                    onboardingPreviousLook = ""),
+            )
+        }
+    }
+
+    val onboardingPreviousLook
+        get() = launcherDataStore.data.map { it.home.onboardingPreviousLook }.distinctUntilChanged()
+
+    fun setOnboarding(state: String, step: Int, preset: String? = null, skipped: List<String>? = null) {
+        launcherDataStore.update {
+            it.copy(home = it.home.copy(
+                onboardingState = state,
+                onboardingStep = step,
+                onboardingPreset = preset ?: it.home.onboardingPreset,
+                onboardingSkippedSteps = skipped ?: it.home.onboardingSkippedSteps,
+                helpIntroShown = state == "completed" || state == "skipped" || it.home.helpIntroShown,
+            ))
+        }
+    }
+
+    fun setOnboardingPreviousLook(encoded: String) {
+        launcherDataStore.update { it.copy(home = it.home.copy(onboardingPreviousLook = encoded)) }
+    }
+
     val homeScreenPageCount
         get() = launcherDataStore.data.map {
             it.home.homeScreenPageCount

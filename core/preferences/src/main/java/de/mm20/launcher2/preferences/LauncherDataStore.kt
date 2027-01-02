@@ -68,6 +68,7 @@ internal class LauncherDataStore(
     // Backups are plain files that can end up anywhere. Passwords and keys are encrypted with a key
     // that exists only on this device (useless elsewhere), and the hidden contacts are private.
     public override fun forBackup(data: LauncherSettingsData): LauncherSettingsData = data.copy(
+        home = data.home.copy(onboardingPreviousLook = ""),
         freeze = data.freeze.copy(freezeMaintenance = emptyMap(), freezeScreenOffPending = emptyMap(),
             freezeScreenOffBoot = -1, freezeRecentsThawed = emptySet(), freezeCompanionHolds = emptyMap(), freezeSystemRiskApproved = emptySet()),
         comms = data.comms.copy(
@@ -107,6 +108,7 @@ internal class LauncherDataStore(
         )
         // no account without its password: it would only fail to register
         return migrated.copy(
+            home = migrated.home.copy(onboardingPreviousLook = ""),
             // keep this device's own PIN lock (a backup never carries it)
             protection = migrated.protection.copy(
                 protectionCustomLockHashed = current.protection.protectionCustomLockHashed,
