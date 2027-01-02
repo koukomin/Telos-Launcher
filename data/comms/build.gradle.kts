@@ -22,7 +22,7 @@ dependencies {
     implementation(libs.bundles.kotlin)
     testImplementation(libs.bundles.tests)
     androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation(libs.androidx.test.runner)
     implementation(libs.androidx.core)
     implementation(libs.androidx.appcompat)
     implementation(libs.bundles.androidx.lifecycle)

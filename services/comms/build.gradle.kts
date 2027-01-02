@@ -56,9 +56,9 @@ android {
 }
 
 dependencies {
-    implementation("com.sun.mail:android-mail:1.6.8")
-    implementation("com.sun.mail:android-activation:1.6.8")
-    implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.26.5")
+    implementation(libs.android.mail)
+    implementation(libs.android.activation)
+    implementation(libs.newpipe.extractor)
     implementation(libs.okhttp)
     implementation(libs.jsoup)
     // Torrent streaming (MIT): Java API and the native libraries for 64 and 32 bit ARM
@@ -88,8 +88,8 @@ dependencies {
     implementation(libs.taglib)
     
     testImplementation(libs.bundles.tests)
-    testImplementation("org.json:json:20261213")
-    testImplementation("net.sf.kxml:kxml2:2.3.0")
+    testImplementation(libs.org.json)
+    testImplementation(libs.kxml2)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.media3.common)

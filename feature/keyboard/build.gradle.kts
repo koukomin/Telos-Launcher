@@ -52,5 +52,5 @@ implementation(project(":feature:ui-common"))
     implementation(project(path = ":libs:kotpass", configuration = "shadow"))
     testImplementation(libs.bundles.tests)
     testImplementation(libs.robolectric)
-    testImplementation("org.json:json:20261213")
+    testImplementation(libs.org.json)
 }

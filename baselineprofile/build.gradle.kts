@@ -25,6 +25,6 @@ baselineProfile {
 }
 
 dependencies {
-    implementation("androidx.benchmark:benchmark-macro-junit4:1.5.0")
+    implementation(libs.androidx.benchmark.macro.junit4)
     implementation(libs.androidx.junit)
 }

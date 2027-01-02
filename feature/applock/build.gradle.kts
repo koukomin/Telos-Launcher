@@ -55,7 +55,7 @@ dependencies {
     implementation(project(":services:search"))
     testImplementation(libs.bundles.tests)
     testImplementation(libs.robolectric)
-    testImplementation("org.json:json:20261213")
+    testImplementation(libs.org.json)
     androidTestImplementation(libs.androidx.compose.uitestjunit4)
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.uitestmanifest)

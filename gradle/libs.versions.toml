@@ -99,6 +99,18 @@ androidx-camera = "1.7.0"
 firestack = "c4a33649be"
 annotation = "1.11.0"
 
+androidx-benchmark = "1.5.0"
+androidx-datastore = "1.3.0"
+orgJson = "20261213"
+kxml2 = "2.3.0"
+torAndroid = "0.4.9.18.1"
+anyascii = "0.3.3"
+androidMail = "1.6.8"
+newpipe = "v0.26.5"
+boringssl = "20251124"
+gson = "2.15.0"
+rikkaParcelablelist = "2.0.1"
+
 [libraries]
 tesseract4android = { module = "cz.adaptech.tesseract4android:tesseract4android", version.ref = "tesseract4android" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
@@ -185,7 +197,7 @@ androidx-media3-effect = { group = "androidx.media3", name = "media3-effect", ve
 androidx-constraintlayout-compose = { group = "androidx.constraintlayout", name = "constraintlayout-compose", version.ref = "androidx-constraint-layout" }
 androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version = "1.4.2" }
 androidx-securitycrypto = { group = "androidx.security", name = "security-crypto", version = "1.1.0" }
-androidx-datastore = { group = "androidx.datastore", name = "datastore", version = "1.3.0" }
+androidx-datastore = { group = "androidx.datastore", name = "datastore", version.ref = "androidx-datastore" }
 androidx-emojipicker = { group = "androidx.emoji2", name = "emoji2-emojipicker", version.ref = "androidx-emojipicker" }
 
 ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }
@@ -245,6 +257,22 @@ kotpass = { group = "app.keemobile", name = "kotpass", version.ref = "kotpass" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }
+
+androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "androidx-benchmark" }
+androidx-datastorepreferences = { module = "androidx.datastore:datastore-preferences", version.ref = "androidx-datastore" }
+org-json = { module = "org.json:json", version.ref = "orgJson" }
+kxml2 = { module = "net.sf.kxml:kxml2", version.ref = "kxml2" }
+tor-android = { module = "info.guardianproject:tor-android", version.ref = "torAndroid" }
+ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
+anyascii = { module = "com.anyascii:anyascii", version.ref = "anyascii" }
+android-mail = { module = "com.sun.mail:android-mail", version.ref = "androidMail" }
+android-activation = { module = "com.sun.mail:android-activation", version.ref = "androidMail" }
+newpipe-extractor = { module = "com.github.TeamNewPipe:NewPipeExtractor", version.ref = "newpipe" }
+boringssl = { module = "io.github.vvb2060.ndk:boringssl", version.ref = "boringssl" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+rikka-parcelablelist = { module = "dev.rikka.rikkax.parcelablelist:parcelablelist", version.ref = "rikkaParcelablelist" }
+hidden-compat = { module = "dev.rikka.hidden:compat", version.ref = "hidden-refine" }
+hidden-stub = { module = "dev.rikka.hidden:stub", version.ref = "hidden-refine" }
 
 [bundles]
 kotlin = ["kotlin-stdlib", "kotlinx-coroutines-core", "kotlinx-coroutines-android", "kotlinx-collections-immutable", "kotlinx-serialization-json"]
