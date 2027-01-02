@@ -191,6 +191,7 @@ internal fun FitActivityPane(
     if (gps) FitGpsPane { gps = false }
     if (route != null) {
         TelosDialog(
+            scrollableBody = false,
             onDismissRequest = { routeId = null }, containerColor = virtualAppPopup(),
             title = { Text(stringResource(I18nR.string.fit_gps_workout)) },
             text = {

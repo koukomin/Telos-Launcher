@@ -72,6 +72,7 @@ internal fun CameraVideoRecoveryDialog(store: CameraVideoRecoveryStore, onCountC
     LaunchedEffect(store) { reload() }
 
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { if (!saving) onDismiss() },
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.hc_export_failed) + " · " + stringResource(I18nR.string.camera_mode_video)) },

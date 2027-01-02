@@ -55,6 +55,7 @@ internal fun FitEditPortionDialog(meal: LoggedMeal, onDismiss: () -> Unit, onSav
         ?.takeIf { it in 0.001..5000.0 }
     val adjusted = remember(meal, grams) { grams?.let { FitNutritionFacts.resize(meal, it, meal.category, keepId = true) } }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss,
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_edit_portion)) },

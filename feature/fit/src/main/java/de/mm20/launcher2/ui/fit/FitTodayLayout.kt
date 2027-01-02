@@ -66,6 +66,7 @@ internal fun rememberFitTodayLayout(): Pair<FitTodayLayout, (FitTodayLayout) -> 
 @Composable
 internal fun FitTodaySettings(layout: FitTodayLayout, onChange: (FitTodayLayout) -> Unit, onDismiss: () -> Unit) {
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss, containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_today_customize)) },
         text = {

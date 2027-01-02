@@ -43,6 +43,7 @@ internal fun FitGpsPane(onDismiss: () -> Unit) {
     val active = state.track
     fun send(action: String) { error = !FitGpsControl.command(context, action) }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss, containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_gps_workout)) },
         text = {

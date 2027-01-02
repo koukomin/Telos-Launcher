@@ -163,6 +163,7 @@ internal fun FitLabelScanDialog(onDismiss: () -> Unit, onApply: (Map<String, Flo
         finally { busy = false }
     }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { removeOwned(); onDismiss() },
         title = { Text(stringResource(I18nR.string.fit_scan_nutrition_label)) },
         containerColor = virtualAppPopup(),

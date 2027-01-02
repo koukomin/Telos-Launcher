@@ -738,6 +738,7 @@ fun TagEditDialog(
     var year by remember { mutableStateOf(tags.year) }
     var track by remember { mutableStateOf(tags.trackNumber) }
     TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_edit_tags))  } },

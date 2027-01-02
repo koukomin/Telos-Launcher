@@ -251,6 +251,7 @@ internal fun FitBackupDialog(
         finally { busy = false }
     }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { if (!busy) onDismiss() },
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.preference_screen_backup)) },

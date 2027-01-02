@@ -85,6 +85,7 @@ internal fun FitMyFoodsDialog(repository: FitJournalRepository, onDismiss: () ->
         return
     }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss,
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_my_foods)) },
@@ -157,6 +158,7 @@ internal fun FitPersonalEditor(
         return
     }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { if (!saving) onDismiss() },
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_my_foods)) },

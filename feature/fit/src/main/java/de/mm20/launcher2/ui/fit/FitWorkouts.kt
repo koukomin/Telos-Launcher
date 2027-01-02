@@ -111,6 +111,7 @@ internal fun FitWorkoutsDialog(repository: FitJournalRepository, onDismiss: () -
         return
     }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { if (inspection == null) onDismiss() else inspection = null },
         title = { Text(inspected?.title ?: stringResource(I18nR.string.fit_training)) },
         containerColor = virtualAppPopup(),
@@ -219,6 +220,7 @@ private fun FitRoutineEditor(existing: FitRoutine?, repository: FitJournalReposi
         encodedMoves = Json.encodeToString(codec, moves.mapIndexed { i, old -> if (i == index) move else old })
     }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text(stringResource(if (existing == null) I18nR.string.fit_new_routine else I18nR.string.fit_edit_routine)) },
         containerColor = virtualAppPopup(),
@@ -343,6 +345,7 @@ private fun FitTrainingSession(
         }
     }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { if (!busy) close() },
         title = { Text(routine.title) },
         containerColor = virtualAppPopup(),

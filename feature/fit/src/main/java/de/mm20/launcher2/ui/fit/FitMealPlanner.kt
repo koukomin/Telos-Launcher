@@ -115,6 +115,7 @@ internal fun FitMealPlanner(
         return
     }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { if (!busy) onDismiss() },
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_meal_planner)) },
@@ -315,6 +316,7 @@ private fun FitTemplateEditor(
         return
     }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { if (!busy) onDismiss() },
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_meal_template)) },

@@ -48,6 +48,7 @@ internal fun FitRecipeBuilder(
             editingId = null
         })
     } else TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (existing == null) I18nR.string.fit_create_recipe else I18nR.string.edit)) },
         containerColor = virtualAppPopup(),
@@ -120,6 +121,7 @@ internal fun FitRecipeLogDialog(
         servingCount?.let { FitServing.recipeMeal(recipe, it, day, category) }
     }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss,
         title = { Text(recipe.name) },
         containerColor = virtualAppPopup(),

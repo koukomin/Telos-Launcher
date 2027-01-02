@@ -52,6 +52,7 @@ internal fun FitStrengthCoach(repository: FitJournalRepository, onDismiss: () ->
         else points.maxOfOrNull { it.totalReps } ?: 0
 
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { if (!saving) onDismiss() },
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_coach)) },

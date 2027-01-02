@@ -51,6 +51,7 @@ internal fun FitStrengthProgress(repository: FitJournalRepository, onDismiss: ()
     fun value(p: FitLiftPoint) = when (metric) { 0 -> p.bestReps.toDouble(); 1 -> p.topKg; else -> p.volumeKg }
     val metricLabel = when (metric) { 0 -> I18nR.string.fit_reps; 1 -> I18nR.string.fit_weight; else -> I18nR.string.fit_volume }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss, containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_training) + " · " + stringResource(I18nR.string.fit_trends)) },
         text = {
@@ -213,6 +214,7 @@ internal fun FitWeeklyReview(repository: FitJournalRepository, health: FitHealth
     val previous = signals.take(7)
     val goal = goals.stepGoal.toDouble().takeIf { metric == 0 }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss, containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_weekly_review)) },
         text = {

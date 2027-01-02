@@ -137,6 +137,7 @@ internal fun CatalogSearchDialog(
     }
 
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { if (selected != null) selected = null else onDismiss() },
         containerColor = virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(title)) } },
@@ -308,6 +309,7 @@ internal fun FitNutritionDetails(
     onEdit: (() -> Unit)? = null,
 ) {
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss,
         containerColor = virtualAppPopup(),
         title = { Text(meal?.name ?: stringResource(I18nR.string.fit_nutrition)) },

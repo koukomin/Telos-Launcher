@@ -372,7 +372,7 @@ fun SystemShizukuTab() {
         item {
             TelosCard(modifier = Modifier
                     .padding(horizontal = 16.dp, vertical = 4.dp)
-                    .fillMaxWidth(), shape = RoundedCornerShape(UiRadius.Large), containerColor = if (running) {
+                    .fillMaxWidth(), shape = RoundedCornerShape(UiRadius.Large), containerColor = if (running) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Column(
                     Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),

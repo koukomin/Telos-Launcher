@@ -69,6 +69,7 @@ internal fun FitMedicationPane(
     }
 
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(I18nR.string.fit_medication_title)) },
         containerColor = virtualAppPopup(),
@@ -208,6 +209,7 @@ private fun MedicationEditor(
         }
     }
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss,
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(if (item == null) I18nR.string.fit_add_medication else I18nR.string.edit)) },

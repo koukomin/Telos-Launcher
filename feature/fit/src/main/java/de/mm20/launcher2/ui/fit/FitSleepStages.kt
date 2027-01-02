@@ -24,6 +24,7 @@ internal fun FitSleepStageDialog(
     // Progress compares the duration of the reported stages, never the full-night aggregate.
     val totalSeconds = stages.values.sumOf { it.seconds }.coerceAtLeast(1L)
     TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss,
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_sleep_stages)) },
