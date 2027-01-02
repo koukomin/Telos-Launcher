@@ -22,4 +22,7 @@ class AgentsSettingsScreenVM : ViewModel(), KoinComponent {
 
     val searchBarVoice = settings.searchBarVoice
     fun setSearchBarVoice(enabled: Boolean) = settings.setSearchBarVoice(enabled)
+
+    val assistantDirectLaunchLast = settings.assistantDirectLaunchLast
+    fun setAssistantDirectLaunchLast(enabled: Boolean) = settings.setAssistantDirectLaunchLast(enabled)
 }

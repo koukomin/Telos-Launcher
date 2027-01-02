@@ -6,6 +6,8 @@ import de.mm20.launcher2.preferences.FreezeExclusionStrictness
 import de.mm20.launcher2.preferences.FreezeMethod
 import de.mm20.launcher2.preferences.FreezeProfile
 import de.mm20.launcher2.preferences.LauncherDataStore
+import de.mm20.launcher2.preferences.REFREEZE_NEVER
+import de.mm20.launcher2.preferences.RefreezeSessionRecord
 import de.mm20.launcher2.preferences.FrozenAppStyle
 import kotlinx.coroutines.flow.map
 
@@ -420,6 +422,40 @@ class FreezeSettings internal constructor(
                 freezeTelosOwned = (current.freeze.freezeTelosOwned + key).takeLastBounded(),
             ))
         }
+    }
+
+    // Refreeze sessions (Telos-unfrozen apps, e.g. via the assistant chooser)
+    val refreezeGraceMinutes get() = dataStore.data.map { it.freeze.freezeRefreezeGraceMinutes }
+    val refreezeIdleMinutes get() = dataStore.data.map { it.freeze.freezeRefreezeIdleMinutes }
+    val refreezeSessions get() = dataStore.data.map { it.freeze.freezeRefreezeSessions }
+
+    /** null clears to the default; [REFREEZE_NEVER] means never refreeze this app's session. */
+    fun setRefreezeGraceMinutes(packageName: String, minutes: Int?) {
+        require(minutes == null || minutes == REFREEZE_NEVER || minutes in 0..10080)
+        dataStore.update { it.copy(freeze = it.freeze.copy(freezeRefreezeGraceMinutes =
+            if (minutes == null) it.freeze.freezeRefreezeGraceMinutes - packageName
+            else it.freeze.freezeRefreezeGraceMinutes + (packageName to minutes))) }
+    }
+    fun setRefreezeIdleMinutes(packageName: String, minutes: Int?) {
+        require(minutes == null || minutes in 0..1440)
+        dataStore.update { it.copy(freeze = it.freeze.copy(freezeRefreezeIdleMinutes =
+            if (minutes == null) it.freeze.freezeRefreezeIdleMinutes - packageName
+            else it.freeze.freezeRefreezeIdleMinutes + (packageName to minutes))) }
+    }
+    suspend fun saveRefreezeSession(record: RefreezeSessionRecord?) {
+        dataStore.updateAndWait { current ->
+            val sessions = current.freeze.freezeRefreezeSessions
+            val updated = when {
+                record == null -> sessions
+                sessions.size >= 64 && record.packageName !in sessions -> sessions
+                else -> sessions + (record.packageName to record)
+            }
+            current.copy(freeze = current.freeze.copy(freezeRefreezeSessions = updated))
+        }
+    }
+    suspend fun removeRefreezeSession(packageName: String) {
+        dataStore.updateAndWait { it.copy(freeze = it.freeze.copy(
+            freezeRefreezeSessions = it.freeze.freezeRefreezeSessions - packageName)) }
     }
 
     suspend fun forgetTelosOwned(userId: Int, packageName: String) {

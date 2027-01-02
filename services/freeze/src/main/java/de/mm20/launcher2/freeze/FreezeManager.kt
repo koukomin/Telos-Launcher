@@ -105,6 +105,46 @@ class FreezeManager internal constructor(
         return true
     }
 
+    /**
+     * Unfreeze for a Telos session (assistant chooser) without enrolling the app as an
+     * auto-freeze candidate or forgetting Telos ownership: the session engine, not the
+     * candidate list, owns refreezing it. Returns true only when verified thawed.
+     */
+    suspend fun unfreezeForSession(packageName: String): Boolean {
+        if (!isFrozen(packageName)) return true
+        if (_activeBackend.value == null) refreshBackendState()
+        launchGraceUntil[packageName] = android.os.SystemClock.elapsedRealtime() + 60_000L
+        val result = setSuspended(listOf(packageName), false)
+        val thawed = packageName in result && !isFrozen(packageName)
+        if (!thawed) launchGraceUntil.remove(packageName)
+        return thawed
+    }
+
+    /**
+     * Refreeze a session app restoring its prior frozen state (suspended vs disabled/hidden),
+     * without changing its configured freeze method or candidate policy.
+     */
+    suspend fun refreezeSession(packageName: String, priorState: AppFreezeState): Boolean {
+        if (isFrozen(packageName)) return true
+        if (_activeBackend.value == null) refreshBackendState()
+        launchGraceUntil.remove(packageName)
+        if (_activeBackend.value == FreezeBackendType.Island) {
+            // Island freezes via its own notification tap; never report that as frozen.
+            freezeInBackground(listOf(packageName))
+            return isFrozen(packageName)
+        }
+        val method = if (priorState == AppFreezeState.Suspended) FreezeMethod.Suspend else FreezeMethod.Disable
+        val changed = operationMutex.withLock {
+            applySuspended(listOf(packageName), true, Process.myUid() / 100000,
+                mapOf(packageName to method), respectMaintenance = true)
+        }
+        if (packageName in changed) {
+            settings.markTelosOwned(Process.myUid() / 100000, packageName)
+            freezeHeldCompanions(changed, Process.myUid() / 100000, respectAutomaticSafety = true)
+        }
+        return packageName in changed && isFrozen(packageName)
+    }
+
     private suspend fun maintenanceProvider(name: String?): Pair<String, PrivilegedAccessProvider>? {
         if (name == null) refreshBackendState()
         val type = if (name.isNullOrEmpty()) _activeBackend.value else

@@ -350,6 +350,14 @@ class FreezeSettingsScreenVM : ViewModel(), KoinComponent {
         }
     }
     fun setDelay(pkg: String, minutes: Int?) = freezeSettings.setScreenOffDelay(pkg, minutes)
+    val refreezeGraceMinutes = freezeSettings.refreezeGraceMinutes
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+    val refreezeIdleMinutes = freezeSettings.refreezeIdleMinutes
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+    val refreezeSessions = freezeSettings.refreezeSessions
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+    fun setRefreezeGrace(pkg: String, minutes: Int?) = freezeSettings.setRefreezeGraceMinutes(pkg, minutes)
+    fun setRefreezeIdle(pkg: String, minutes: Int?) = freezeSettings.setRefreezeIdleMinutes(pkg, minutes)
     fun setCompanionRule(pkg: String, enabled: Boolean, packages: Set<String>) =
         freezeSettings.setCompanionRule(pkg, enabled, packages)
     fun setRiskApproved(pkg: String, value: Boolean) = freezeSettings.setSystemRiskApproved(pkg, value)

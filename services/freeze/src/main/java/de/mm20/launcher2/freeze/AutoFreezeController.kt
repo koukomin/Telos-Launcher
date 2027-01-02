@@ -565,6 +565,8 @@ class AutoFreezeController internal constructor(
             !owned
         ) return
         if (packageName in settings.neverFreezeApps.first() ||
+            packageName in settings.refreezeSessions.first() ||
+            RefreezeSessionPolicy.recentsDelayMs(settings.refreezeGraceMinutes.first(), packageName, 0L) == null ||
             packageName in settings.companionHolds.first() ||
             settings.maintenance.first().values.any { it.packageName == packageName } ||
             settings.playUpdatePauseUntil.first() > System.currentTimeMillis() || isSnoozed() ||
@@ -591,11 +593,15 @@ class AutoFreezeController internal constructor(
         val candidates = settings.candidates.first()
         if (candidates.isEmpty()) return emptyList()
         val held = settings.maintenance.first().values.map { it.packageName }.toSet()
+        // Apps Telos unfroze for a session (assistant chooser) refreeze via the session
+        // engine after their grace+idle, never via screen-off/idle candidate sweeps.
+        val sessionApps = settings.refreezeSessions.first().keys
         val companionHolds = settings.companionHolds.first().keys
         val eligible = candidates.filter { pkg -> runCatching {
             val info = context.packageManager.getApplicationInfo(pkg, PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_UNINSTALLED_PACKAGES)
             info.flags and android.content.pm.ApplicationInfo.FLAG_INSTALLED != 0
         }.getOrDefault(false) }.filterNot { it in held }
+            .filterNot { it in sessionApps }
             .filterNot { it in companionHolds }
             .filterNot { freezeManager.isFrozen(it) || freezeManager.isLaunching(it) }
             .filterNot { it == foregroundNow }
@@ -616,7 +622,8 @@ class AutoFreezeController internal constructor(
             // profile. Do not silently restore a different profile using the wrong identity.
             if (userId != android.os.Process.myUid() / 100000) continue
             val pkg = key.substringAfter(":")
-            if (pkg.isBlank() || pkg in recents || pkg in settings.companionHolds.first().keys ||
+            if (pkg.isBlank() || pkg in recents || pkg in settings.refreezeSessions.first().keys ||
+                pkg in settings.companionHolds.first().keys ||
                 settings.maintenance.first().values.any { it.packageName == pkg }) continue
             if (freezeManager.isLaunching(pkg)) continue
             if (isSnoozed() || exclusionChecker.isExcluded(pkg)) continue
