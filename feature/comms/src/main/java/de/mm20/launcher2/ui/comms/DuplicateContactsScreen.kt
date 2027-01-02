@@ -103,7 +103,7 @@ fun DuplicateContactsScreen() {
     val shownGroups = if (contactsTask) groups.filter { group -> group.all { it.id in visibleIds } } else groups
     pending?.takeIf { !contactsTask || it.all { group -> group.all { contact -> contact.id in visibleIds } } }?.let { toClean ->
         val count = viewModel.idsToDelete(toClean).size
-        androidx.compose.material3.TelosDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { pending = null },
             title = { TelosCyberHeading {  Text(pluralStringResource(I18nR.plurals.hc_delete_contacts_question, count, count))  } },

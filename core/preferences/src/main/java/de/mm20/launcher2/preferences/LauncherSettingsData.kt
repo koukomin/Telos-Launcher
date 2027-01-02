@@ -693,7 +693,34 @@ data class FreezeGroup(
     val freezeTelosOwned: Set<String> = emptySet(),
     /** When true (default), thaw outside Telos Freeze is ignored and the package is frozen again. */
     val freezeRestoreTelosOwned: Boolean = true,
+    /** Per-app minimum grace before a Telos-unfrozen session may refreeze, in minutes.
+     * Missing entry = [REFREEZE_DEFAULT_GRACE_MINUTES]; -1 = never refreeze this app's session. */
+    val freezeRefreezeGraceMinutes: Map<String, Int> = emptyMap(),
+    /** Per-app idle window: after the grace, refreeze only once the app has been neither
+     * foreground nor holding an ongoing notification for this many minutes. Missing = default. */
+    val freezeRefreezeIdleMinutes: Map<String, Int> = emptyMap(),
+    /** Live Telos-unfrozen sessions (assistant chooser etc.), keyed by package. Only packages
+     * Telos itself unfroze from a frozen state get a session; see RefreezeSessionManager. */
+    val freezeRefreezeSessions: Map<String, RefreezeSessionRecord> = emptyMap(),
 )
+
+/** One Telos-unfrozen session. Epoch millis so it survives process death and reboot. */
+@Serializable
+data class RefreezeSessionRecord(
+    val packageName: String = "",
+    /** AppFreezeState name before Telos unfroze it (Suspended/Disabled/Hidden). */
+    val priorState: String = "Suspended",
+    val reason: String = "assistant",
+    val startedAtEpochMs: Long = 0L,
+    /** 0 = never (no deadline). */
+    val deadlineEpochMs: Long = 0L,
+    val graceMinutes: Int = REFREEZE_DEFAULT_GRACE_MINUTES,
+    val idleMinutes: Int = REFREEZE_DEFAULT_IDLE_MINUTES,
+)
+
+const val REFREEZE_DEFAULT_GRACE_MINUTES = 15
+const val REFREEZE_DEFAULT_IDLE_MINUTES = 5
+const val REFREEZE_NEVER = -1
 
 @Serializable
 data class ProtectionGroup(
@@ -897,6 +924,17 @@ data class AgentsGroup(
     /** If true, Enter sends a sentence (3+ words) to the agent instead of launching the top app. */
     val agentsSendSentences: Boolean = true,
     val searchBarVoice: Boolean = true,
+    /** Assistant chooser (long-press Home when Telos is the default assistant). */
+    val assistantLastPackage: String = "",
+    val assistantLastLaunchAtEpochMs: Long = 0L,
+    /** User order (package names); unlisted assistants follow in detection order. */
+    val assistantOrder: List<String> = emptyList(),
+    val assistantPinned: Set<String> = emptySet(),
+    val assistantHidden: Set<String> = emptySet(),
+    /** Per-package launch mode: "voice", "assist" or "app". Missing = "assist". */
+    val assistantLaunchModes: Map<String, String> = emptyMap(),
+    /** Repeat gesture within the window launches the last assistant directly. Off by default. */
+    val assistantDirectLaunchLast: Boolean = false,
 )
 
 @Serializable

@@ -128,7 +128,7 @@ fun DeleteContactDialog(
         deleting.value = false
         if (granted) delete() else failed()
     }
-    androidx.compose.material3.TelosDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = { if (!deleting.value) onDismiss() },
         title = { TelosCyberHeading {

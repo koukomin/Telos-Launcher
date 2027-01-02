@@ -51,6 +51,11 @@ class RecentsFreezeMonitor internal constructor(
     private val userId = Process.myUid() / 100000
 
     init {
+        removalScheduler.gracePeriodForPackage = { pkg ->
+            RefreezeSessionPolicy.recentsDelayMs(
+                settings.refreezeGraceMinutes.first(), pkg, settings.gracePeriodMs.first(),
+            )
+        }
         scope.launch {
             settings.gracePeriodMs.collectLatest { ms ->
                 removalScheduler.gracePeriodMs = ms

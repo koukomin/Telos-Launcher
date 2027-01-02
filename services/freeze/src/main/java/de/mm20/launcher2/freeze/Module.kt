@@ -16,6 +16,7 @@ val freezeModule = module {
         de.mm20.launcher2.contextprofiles.ContextProfileFreezeSweep { packages -> autoFreeze.freezeCandidatesForContextProfile(packages) }
     }
     single { FreezeExclusionChecker(androidContext(), get(), get(), get(), get()) }
+    single { RefreezeSessionManager(androidContext(), get(), get(), get(), get()) }
     single(createdAtStart = true) {
         AutoFreezeController(androidContext(), get(), get(), get(), get(), get(), get(), get(), get(), get())
     }

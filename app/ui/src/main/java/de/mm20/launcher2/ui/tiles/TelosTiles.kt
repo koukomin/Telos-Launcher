@@ -165,3 +165,23 @@ class PrivacyShieldTileService : TelosActionTile() {
         openSettings(SettingsDeepLinkContract.ROUTE_SYSTEM, 7122, "shield")
     }
 }
+
+/** Fallback entry to the assistant chooser for OEMs that do not route Home to the assistant. */
+class AssistantTileService : TelosActionTile() {
+    override fun onStartListening() {
+        super.onStartListening()
+        render(Tile.STATE_INACTIVE)
+    }
+
+    override fun onClick() {
+        val intent = de.mm20.launcher2.ui.assistant.AssistantChooserActivity.intent(this, forceChooser = true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startActivityAndCollapse(
+                PendingIntent.getActivity(this, 7123, intent, PendingIntent.FLAG_IMMUTABLE),
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            startActivityAndCollapse(intent)
+        }
+    }
+}

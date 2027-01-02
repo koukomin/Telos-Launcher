@@ -158,7 +158,7 @@ fun StremioScreen(
         onDispose { lifecycle.removeObserver(observer) }
     }
 
-    if (showNetworkRules) androidx.compose.material3.TelosDialog(
+    if (showNetworkRules) TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = { showNetworkRules = false },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.dl_settings_rules))  } },

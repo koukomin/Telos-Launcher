@@ -1,0 +1,5 @@
+- chore(ci): Automated daily library & dependency check - 2027-01-02
+- test(assistant): fix ranking expectation order
+- fix(assistant): use activity context inside chooser overlay
+- fix(assistant): protect repeat launch and refreeze; localize all languages
+- feat(assistant): assistant chooser with unfreeze and idle refreeze sessions

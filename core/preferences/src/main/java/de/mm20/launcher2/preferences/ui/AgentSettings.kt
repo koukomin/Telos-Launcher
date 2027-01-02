@@ -41,4 +41,37 @@ class AgentSettings internal constructor(
     fun setSearchBarVoice(enabled: Boolean) {
         dataStore.update { it.copy(agents = it.agents.copy(searchBarVoice = enabled)) }
     }
+
+    // Assistant chooser
+    val assistantLastPackage get() = dataStore.data.map { it.agents.assistantLastPackage }.distinctUntilChanged()
+    val assistantLastLaunchAt get() = dataStore.data.map { it.agents.assistantLastLaunchAtEpochMs }.distinctUntilChanged()
+    val assistantOrder get() = dataStore.data.map { it.agents.assistantOrder }.distinctUntilChanged()
+    val assistantPinned get() = dataStore.data.map { it.agents.assistantPinned }.distinctUntilChanged()
+    val assistantHidden get() = dataStore.data.map { it.agents.assistantHidden }.distinctUntilChanged()
+    val assistantLaunchModes get() = dataStore.data.map { it.agents.assistantLaunchModes }.distinctUntilChanged()
+    val assistantDirectLaunchLast get() = dataStore.data.map { it.agents.assistantDirectLaunchLast }.distinctUntilChanged()
+
+    fun recordAssistantLaunch(packageName: String, atEpochMs: Long) {
+        dataStore.update { it.copy(agents = it.agents.copy(
+            assistantLastPackage = packageName, assistantLastLaunchAtEpochMs = atEpochMs)) }
+    }
+    fun setAssistantOrder(order: List<String>) {
+        dataStore.update { it.copy(agents = it.agents.copy(assistantOrder = order.distinct())) }
+    }
+    fun setAssistantPinned(packageName: String, pinned: Boolean) {
+        dataStore.update { it.copy(agents = it.agents.copy(assistantPinned =
+            if (pinned) it.agents.assistantPinned + packageName else it.agents.assistantPinned - packageName)) }
+    }
+    fun setAssistantHidden(packageName: String, hidden: Boolean) {
+        dataStore.update { it.copy(agents = it.agents.copy(assistantHidden =
+            if (hidden) it.agents.assistantHidden + packageName else it.agents.assistantHidden - packageName)) }
+    }
+    fun setAssistantLaunchMode(packageName: String, mode: String) {
+        require(mode in setOf("voice", "assist", "app"))
+        dataStore.update { it.copy(agents = it.agents.copy(
+            assistantLaunchModes = it.agents.assistantLaunchModes + (packageName to mode))) }
+    }
+    fun setAssistantDirectLaunchLast(enabled: Boolean) {
+        dataStore.update { it.copy(agents = it.agents.copy(assistantDirectLaunchLast = enabled)) }
+    }
 }

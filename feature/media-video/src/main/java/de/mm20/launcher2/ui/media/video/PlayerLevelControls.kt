@@ -140,7 +140,7 @@ fun PlayerLevelControls(
             )
 
             if (showBoostWarning) {
-                androidx.compose.material3.TelosDialog(
+                TelosDialog(
                     containerColor = virtualAppPopup(),
                     onDismissRequest = { showBoostWarning = false },
                     title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_high_volume_warning_title))  } },
