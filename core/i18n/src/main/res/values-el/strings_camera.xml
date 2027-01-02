@@ -29,7 +29,6 @@
     <string name="camera_settings_section_capture">Λήψη</string>
     <string name="camera_settings_section_storage">Αποθήκευση &amp; ιδιωτικότητα</string>
     <string name="camera_settings_section_exposure">Έκθεση &amp; ισορροπία λευκού</string>
-    <string name="camera_settings_section_webcam">Webcam</string>
     <string name="camera_settings_framing">Αναλογία πλευρών</string>
     <string name="camera_settings_effect">Εφέ</string>
     <string name="camera_settings_speed">Ταχύτητα</string>

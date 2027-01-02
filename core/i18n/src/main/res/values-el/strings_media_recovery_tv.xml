@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mrtv_music_scan_title">Telos Music</string>
     <string name="mrtv_music_scan_choose">Διάλεξε πώς θα σαρώνει το Telos Music τα αρχεία ήχου σου:</string>
     <string name="mrtv_music_scan_entire">Σάρωση όλης της συσκευής</string>
     <string name="mrtv_music_scan_entire_summary">Σάρωση όλων των αρχείων μουσικής στον αποθηκευτικό χώρο (προεπιλογή)</string>

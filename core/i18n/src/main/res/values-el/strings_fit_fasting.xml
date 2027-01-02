@@ -2,10 +2,6 @@
 <resources>
     <string name="fit_fasting_title">Διαλειμματική νηστεία</string>
     <string name="fit_fasting_disclaimer">Μόνο χρονόμετρο — όχι ιατρική συμβουλή. Η νηστεία δεν είναι κατάλληλη για όλους· αν είσαι έγκυος, κάτω των 18, έχεις διαβήτη ή διατροφική διαταραχή, ή παίρνεις φάρμακα που πρέπει να λαμβάνονται με φαγητό, μίλα πρώτα με γιατρό. Σταμάτα αν δεν νιώθεις καλά.</string>
-    <string name="fit_fasting_plan_14_10">14:10</string>
-    <string name="fit_fasting_plan_16_8">16:8</string>
-    <string name="fit_fasting_plan_18_6">18:6</string>
-    <string name="fit_fasting_plan_5_2">5:2</string>
     <string name="fit_fasting_plan_custom">Προσαρμοσμένο</string>
     <string name="fit_fasting_custom_fast">Ώρες νηστείας: %1$d</string>
     <string name="fit_fasting_custom_eat">Ώρες παραθύρου φαγητού: %1$d</string>
