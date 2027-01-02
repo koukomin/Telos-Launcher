@@ -187,7 +187,6 @@
             android:excludeFromRecents="true"
             android:exported="true"
             android:label="@string/assistant_chooser_title"
-            android:launchMode="singleTop"
             android:showOnLockScreen="true"
             android:showWhenLocked="true"
             android:taskAffinity="de.mm20.launcher2.assistant"
@@ -204,6 +203,19 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- Separate private entry point: only trusted in-app code can enable automatic launch. -->
+        <activity
+            android:name=".assistant.InternalAssistantChooserActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/assistant_chooser_title"
+            android:showOnLockScreen="true"
+            android:showWhenLocked="true"
+            android:taskAffinity="de.mm20.launcher2.assistant"
+            android:theme="@style/AssistantTheme"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:enableOnBackInvokedCallback="true" />
 
         <service
             android:name=".assistant.TelosVoiceInteractionService"

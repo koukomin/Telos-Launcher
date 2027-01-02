@@ -43,7 +43,7 @@ class TelosVoiceInteractionSession(context: android.content.Context) :
     ) {
         @Suppress("DEPRECATION")
         super.onHandleAssist(data, structure, content)
-        openChooser(null)
+        // onShow owns launch. Assist data can arrive later or more than once.
     }
 
     override fun onShow(args: Bundle?, showFlags: Int) {

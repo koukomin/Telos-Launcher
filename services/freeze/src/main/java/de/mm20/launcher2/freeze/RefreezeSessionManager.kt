@@ -9,6 +9,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.getSystemService
@@ -152,9 +153,10 @@ class RefreezeSessionManager internal constructor(
 
     private fun alarmIntent(packageName: String): PendingIntent = PendingIntent.getBroadcast(
         context,
-        REQUEST_BASE + (packageName.hashCode() and 0x3FF),
+        REQUEST_BASE,
         Intent(context, RefreezeSessionReceiver::class.java)
             .setAction(ACTION_REFREEZE_DUE)
+            .setData(sessionUri(packageName))
             .putExtra(EXTRA_PACKAGE, packageName),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
@@ -175,19 +177,22 @@ class RefreezeSessionManager internal constructor(
         context.getSystemService<AlarmManager>()?.cancel(alarmIntent(packageName))
     }
 
-    private fun notificationId(packageName: String): Int =
-        NOTIFICATION_BASE + (packageName.hashCode() and 0x3FF)
+    // Intent extras are not part of PendingIntent identity. A unique data URI prevents a
+    // hash collision from replacing another app's alarm or notification action.
+    private fun sessionUri(packageName: String): Uri =
+        Uri.Builder().scheme("telos-refreeze").authority("session").appendPath(packageName).build()
 
     private fun cancelNotification(packageName: String) {
-        context.getSystemService<NotificationManager>()?.cancel(notificationId(packageName))
+        context.getSystemService<NotificationManager>()?.cancel(packageName, NOTIFICATION_BASE)
     }
 
     private fun actionIntent(packageName: String, action: String, requestOffset: Int): PendingIntent =
         PendingIntent.getBroadcast(
             context,
-            REQUEST_BASE + 0x400 + requestOffset + (packageName.hashCode() and 0x3FF),
+            REQUEST_BASE + 0x400 + requestOffset,
             Intent(context, RefreezeSessionReceiver::class.java)
                 .setAction(action)
+                .setData(sessionUri(packageName))
                 .putExtra(EXTRA_PACKAGE, packageName),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
@@ -247,7 +252,7 @@ class RefreezeSessionManager internal constructor(
             )
         if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
             runCatching {
-                NotificationManagerCompat.from(context).notify(notificationId(record.packageName), builder.build())
+                NotificationManagerCompat.from(context).notify(record.packageName, NOTIFICATION_BASE, builder.build())
             }
         }
     }

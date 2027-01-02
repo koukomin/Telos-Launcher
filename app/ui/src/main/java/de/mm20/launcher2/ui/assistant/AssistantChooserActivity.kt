@@ -60,7 +60,7 @@ import org.koin.android.ext.android.inject
  * Picking a frozen assistant unfreezes it, starts a refreeze session and launches it.
  * The chooser itself may show on the lock screen; launching requires unlock.
  */
-class AssistantChooserActivity : BaseActivity() {
+open class AssistantChooserActivity : BaseActivity() {
     private val agentSettings: AgentSettings by inject()
     private val freezeSettings: FreezeSettings by inject()
     private val freezeManager: FreezeManager by inject()
@@ -70,7 +70,9 @@ class AssistantChooserActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val sharedText = extractSharedText(intent)
-        val forceChooser = intent?.getBooleanExtra(EXTRA_FORCE_CHOOSER, false) == true
+        // Public ACTION_SEND / chooser entry points must never trigger automatic unfreezing.
+        val forceChooser = this !is InternalAssistantChooserActivity ||
+            intent?.getBooleanExtra(EXTRA_FORCE_CHOOSER, false) == true
         setContent {
             TelosAppTheme(surface = TelosAppSurface.WallpaperGlass) {
                 ProvideSettings {
@@ -188,11 +190,14 @@ class AssistantChooserActivity : BaseActivity() {
         const val EXTRA_FORCE_CHOOSER = "de.mm20.launcher2.assistant.FORCE_CHOOSER"
 
         fun intent(context: android.content.Context, forceChooser: Boolean = false): Intent =
-            Intent(context, AssistantChooserActivity::class.java)
+            Intent(context, InternalAssistantChooserActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra(EXTRA_FORCE_CHOOSER, forceChooser)
     }
 }
+
+/** Only in-app and system-bound voice-session code can request repeat-gesture direct launch. */
+class InternalAssistantChooserActivity : AssistantChooserActivity()
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -232,7 +237,11 @@ private fun AssistantChooserScreen(
             val last = agentSettings.assistantLastPackage.first()
             val at = agentSettings.assistantLastLaunchAt.first()
             if (AssistantRanking.shouldDirectLaunch(enabled, last, at, System.currentTimeMillis())) {
-                detected.firstOrNull { it.packageName == last }?.let { entry ->
+                val hiddenPackages = agentSettings.assistantHidden.first()
+                detected.firstOrNull {
+                    it.packageName == last && it.packageName != context.packageName &&
+                        it.packageName !in hiddenPackages
+                }?.let { entry ->
                     onLaunch(entry, AssistantLaunchMode.fromId(agentSettings.assistantLaunchModes.first()[last]), false)
                 }
             }
