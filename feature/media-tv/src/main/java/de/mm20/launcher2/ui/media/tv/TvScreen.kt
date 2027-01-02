@@ -42,10 +42,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
@@ -99,6 +97,8 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import java.util.Locale
 import java.util.Date
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
+import de.mm20.launcher2.ui.component.TelosCard
 
 private class EditTarget(val channel: TvChannel?)
 
@@ -250,7 +250,7 @@ fun TvScreen() {
         TvChannelDialog(vm, target.channel, onDismiss = { edit = null })
     }
     deleteTarget?.let { ch ->
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { deleteTarget = null },
             title = { TelosCyberHeading {  Text(ch.name, maxLines = 2, overflow = TextOverflow.Ellipsis)  } },
@@ -276,7 +276,7 @@ private fun DisclaimerCard(onAccept: () -> Unit, greece: Boolean) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.Center,
     ) {
-        Card(Modifier.fillMaxWidth()) {
+        TelosCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     stringResource(I18nR.string.au12_tvui_disclaimer_title),
@@ -835,7 +835,7 @@ private fun TvCountrySheet(vm: TvViewModel, onDismiss: () -> Unit) {
     }
 
     if (confirmClear) {
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { confirmClear = false },
             title = { Text(stringResource(I18nR.string.mrtv_tv_clear_title)) },
@@ -1128,7 +1128,8 @@ private fun TvChannelDialog(vm: TvViewModel, channel: TvChannel?, onDismiss: () 
     var error by remember { mutableStateOf<Int?>(null) }
     var busy by remember { mutableStateOf(false) }
 
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = {

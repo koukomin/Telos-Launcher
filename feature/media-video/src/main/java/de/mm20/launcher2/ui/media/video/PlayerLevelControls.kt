@@ -52,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** Shared controls for activity-backed videos and the TV dialog's own window. */
 @Composable
@@ -139,7 +140,7 @@ fun PlayerLevelControls(
             )
 
             if (showBoostWarning) {
-                androidx.compose.material3.AlertDialog(
+                TelosDialog(
                     containerColor = virtualAppPopup(),
                     onDismissRequest = { showBoostWarning = false },
                     title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_high_volume_warning_title))  } },

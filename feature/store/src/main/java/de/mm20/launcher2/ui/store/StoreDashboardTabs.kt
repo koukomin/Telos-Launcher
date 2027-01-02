@@ -31,7 +31,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -78,6 +77,7 @@ import de.mm20.launcher2.store.parser.StoreUrlParser
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.selection.toggleable
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /**
  * INVARIANT: Telos Store apps in StoreDashboardScreen must always remain sorted alphabetically via .sortedBy { it.localizedName(...) }.
@@ -672,7 +672,7 @@ fun AddAppDialog(viewModel: StoreViewModel, prefill: String, onDismiss: () -> Un
     var pkg by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = { if (!busy) onDismiss() },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_add_an_app))  } },
@@ -716,7 +716,8 @@ fun StoreSettingsDialog(viewModel: StoreViewModel, onDismiss: () -> Unit) {
     val neverLabel = stringResource(I18nR.string.hf_store_never)
     val dailyLabel = stringResource(I18nR.string.hf_store_daily)
     val hoursLabel = { h: Int -> context.getString(I18nR.string.au_store_hours_short, h) }
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = { viewModel.setGlobal { it.copy(githubToken = token.trim()) }; onDismiss() },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_store_settings))  } },
@@ -824,7 +825,7 @@ fun InstalledAppsDialog(viewModel: StoreViewModel, onDismiss: () -> Unit) {
     val selected = remember { mutableStateListOf<String>() }
     var busy by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { candidates = viewModel.installedCandidates() }
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = { if (!busy) onDismiss() },
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.hc_add_installed_apps))  } },

@@ -30,9 +30,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -89,6 +87,8 @@ import de.mm20.launcher2.ui.component.TelosCyberSectionLabel
 import de.mm20.launcher2.ui.component.telosTechSurface
 import de.mm20.launcher2.ui.component.SearchEmptyState
 import org.koin.compose.koinInject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
+import de.mm20.launcher2.ui.component.TelosCard
 
 private enum class Filter { All, Active, Queued, Completed, Failed, Torrents, Media }
 
@@ -639,7 +639,7 @@ private fun DeleteDialog(task: DownloadTask, onDismiss: () -> Unit, onConfirm: (
         de.mm20.launcher2.ui.trash.UriDeleteDialog(uris, { onConfirm(false) }, { deleteFiles = false }, { onConfirm(true) })
         return
     }
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.dl_delete_title))  } },
@@ -713,10 +713,7 @@ fun TransferUploadSheet(onDismiss: () -> Unit) {
             }
 
             uploadResult?.let { result ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                ) {
+                TelosCard(modifier = Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(stringResource(I18nR.string.task_c_dl_upload_complete), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Text(stringResource(I18nR.string.task_c_dl_file_size, result.fileName, Formatting.size(result.sizeBytes)), style = MaterialTheme.typography.bodySmall)
@@ -799,7 +796,7 @@ fun TransferTorrentCreatorSheet(onDismiss: () -> Unit) {
             }
 
             torrentResult?.let { result ->
-                Card(colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                TelosCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(stringResource(I18nR.string.task_c_dl_torrent_generated), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         Text(stringResource(I18nR.string.task_c_dl_file_size, result.name, Formatting.size(result.sizeBytes)), style = MaterialTheme.typography.bodySmall)

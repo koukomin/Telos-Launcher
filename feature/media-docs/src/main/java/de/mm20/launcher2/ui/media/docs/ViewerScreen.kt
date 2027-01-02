@@ -90,6 +90,7 @@ import kotlinx.serialization.Serializable
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** Home screen of Telos Viewer: a library of the documents on the phone, by category. */
 @Serializable
@@ -543,7 +544,7 @@ private fun DocumentsScreen() {
     )
     var showTrash by remember { mutableStateOf(false) }
     var confirmClearRecents by remember { mutableStateOf(false) }
-    if (confirmClearRecents) AlertDialog(
+    if (confirmClearRecents) TelosDialog(
         onDismissRequest = { confirmClearRecents = false },
         containerColor = virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.mrec_docs_clear_recent_title)) } },
@@ -817,7 +818,7 @@ private fun DocumentsScreen() {
     }
 
     info?.let { t ->
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { info = null },
             containerColor = virtualAppPopup(),
             confirmButton = { TextButton(onClick = { info = null }) { Text(stringResource(android.R.string.ok)) } },

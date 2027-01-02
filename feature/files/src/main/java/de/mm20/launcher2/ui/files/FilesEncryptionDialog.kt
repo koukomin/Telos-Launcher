@@ -22,6 +22,7 @@ import de.mm20.launcher2.helper.PasswordFileEncryption
 import kotlinx.coroutines.*
 import java.io.File
 import java.util.UUID
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /** Single local file only. Remote, archive and vault entries are deliberately not accepted. */
 @Composable
@@ -39,7 +40,7 @@ fun FilesEncryptionDialog(source: File, decrypt: Boolean, onDismiss: () -> Unit,
     fun dismiss() {
         if (job?.isActive == true) job?.cancel() else { password = ""; confirmation = ""; onDismiss() }
     }
-    AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { if (job?.isActive != true) dismiss() },
+    TelosDialog(scrollableBody = false, containerColor = virtualAppPopup(), onDismissRequest = { if (job?.isActive != true) dismiss() },
         properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn, dismissOnBackPress = job?.isActive != true, dismissOnClickOutside = job?.isActive != true),
         title = { TelosCyberHeading {  Text(stringResource(if (decrypt) I18nR.string.telos_files_decrypt else I18nR.string.telos_files_encrypt))  } },
         text = {

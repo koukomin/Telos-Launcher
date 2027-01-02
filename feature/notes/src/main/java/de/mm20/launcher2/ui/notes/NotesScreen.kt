@@ -58,6 +58,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.text.DateFormat
 import java.util.Date
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Serializable
 data object NotesRoute : NavKey
@@ -137,7 +138,7 @@ fun NotesScreen() {
         }
     }
 
-    if (confirmEmptyTrash) AlertDialog(
+    if (confirmEmptyTrash) TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = { confirmEmptyTrash = false },
         title = { Text(stringResource(I18nR.string.notes_empty_trash)) },
@@ -146,7 +147,7 @@ fun NotesScreen() {
         dismissButton = { TextButton(onClick = { confirmEmptyTrash = false }) { Text(stringResource(I18nR.string.hc_cancel)) } },
     )
     pendingPermanentDelete?.let { note ->
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { pendingPermanentDelete = null },
             title = { Text(stringResource(I18nR.string.notes_delete)) },
@@ -483,7 +484,7 @@ private fun NoteEditor(note: Note, labels: List<String>, onChange: (Note) -> Uni
     }
     if (labelDialog) {
         var text by rememberSaveable(note.id) { mutableStateOf(note.labels.joinToString(", ")) }
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { labelDialog = false },
         containerColor = virtualAppPopup(),
             title = { TelosCyberHeading {  Text(stringResource(I18nR.string.notes_labels))  } },
@@ -515,7 +516,7 @@ private fun SyncDialog(vm: NotesViewModel, onDismiss: () -> Unit) {
             folder = uri.toString()
         }
     }
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = onDismiss,
         containerColor = virtualAppPopup(),
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.notes_sync_settings))  } },

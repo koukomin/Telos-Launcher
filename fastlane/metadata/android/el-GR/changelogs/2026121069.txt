@@ -1,0 +1,4 @@
+- fix(ui): preserve single scroll owner in migrated dialogs
+- fix(ui): preserve card expressions and bounded dialog lists
+- fix(ui): opt in to ExperimentalMaterial3Api for clickable TelosCard
+- refactor(ui): canonical TelosDialog/TelosCard across feature screens

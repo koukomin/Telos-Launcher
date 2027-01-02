@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,6 +44,7 @@ import de.mm20.launcher2.ui.component.virtualAppPopup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 enum class ContactSearchSource(val site: String? = null) {
     Web, Images, LinkedIn("linkedin.com"), Facebook("facebook.com"), Instagram("instagram.com"),
@@ -129,7 +129,8 @@ fun ContactLookupDialog(contact: DialerContact, onDismiss: () -> Unit) {
         }
     }
 
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         containerColor = virtualAppPopup(),
         onDismissRequest = { if (!busy) onDismiss() },
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.hc_search_online)) } },

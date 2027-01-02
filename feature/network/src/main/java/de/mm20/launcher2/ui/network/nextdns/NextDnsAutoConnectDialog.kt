@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,6 +54,7 @@ import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.virtualAppPopup
 import kotlinx.coroutines.delay
 import org.json.JSONObject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /**
  * In-app NextDNS Account WebView that navigates to `https://my.nextdns.io/account` (or `/login`
@@ -283,7 +283,7 @@ fun NextDnsPasswordLoginDialog(
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     val emailValid = email.contains("@") && email.substringAfter("@").contains(".")
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.nd_login_fallback_title)) } },

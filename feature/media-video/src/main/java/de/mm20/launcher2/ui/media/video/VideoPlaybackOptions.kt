@@ -5,7 +5,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -18,13 +17,14 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.extractor.metadata.Chapter
 import de.mm20.launcher2.comms.media.video.VideoChapter
 import de.mm20.launcher2.i18n.R as I18nR
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 fun playbackSpeedLabel(speed: Float): String =
     speed.toString().removeSuffix(".0") + "×"
 
 @Composable
 fun VideoSpeedDialog(speed: Float, onSpeed: (Float) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(I18nR.string.hc_speed)) },

@@ -22,6 +22,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun FitMealPlanner(
@@ -97,7 +98,7 @@ internal fun FitMealPlanner(
     }
     removing?.let { id ->
         val title = if (removingTemplate) templates.firstOrNull { it.id == id }?.title else planned.firstOrNull { it.id == id }?.title
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { removing = null },
             title = { Text(stringResource(I18nR.string.hc_delete)) },
             text = { Text(title.orEmpty()) },
@@ -113,7 +114,8 @@ internal fun FitMealPlanner(
         )
         return
     }
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { if (!busy) onDismiss() },
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_meal_planner)) },
@@ -313,7 +315,8 @@ private fun FitTemplateEditor(
             onSelect = { encoded = FitDiary.encodeMeals(meals + it); picking = false })
         return
     }
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         onDismissRequest = { if (!busy) onDismiss() },
         containerColor = virtualAppPopup(),
         title = { Text(stringResource(I18nR.string.fit_meal_template)) },

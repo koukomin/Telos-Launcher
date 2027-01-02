@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
@@ -62,6 +61,7 @@ import de.mm20.launcher2.ui.component.telosAccentFor
 import de.mm20.launcher2.ui.component.TelosCyberHeading
 import de.mm20.launcher2.ui.component.TelosTechPill
 import de.mm20.launcher2.ui.component.telosTechCard
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun FitNutritionPane(
@@ -742,7 +742,7 @@ private fun DiaryRow(
         }
     }
     if (showDeleteConfirm) {
-        AlertDialog(
+        TelosDialog(
             onDismissRequest = { showDeleteConfirm = false },
             containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
             title = { Text(stringResource(I18nR.string.cfit_fit_delete_entry_title, title)) },
@@ -849,7 +849,7 @@ internal fun ExerciseDialog(existing: LoggedExercise?, day: String, onDismiss: (
     val minutesValid = minutesText.toIntOrNull()?.let { it in 1..600 } == true
     val kcal = FitDiary.exercisePresetKcal(kind, minutes)
     val kindLabel = exerciseLabel(kind)
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = onDismiss,
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_add_exercise)) } },
@@ -913,7 +913,7 @@ private fun GoalsDialog(goals: FitGoals, weightKg: Float?, heightCm: Float?, onD
     fun valid(text: String, range: IntRange) = text.toIntOrNull()?.let { it in range } == true
     val allValid = valid(cal, 800..6000) && valid(protein, 20..400) && valid(carbs, 40..600) &&
         valid(fat, 20..200) && valid(water, 500..6000)
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = onDismiss,
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_goals)) } },
@@ -1025,7 +1025,7 @@ private fun BioDialog(initial: BioEntry?, onDismiss: () -> Unit, onSave: (BioEnt
         (sys.isBlank() || sysValue?.let { it in 40..300 } == true) &&
         (dia.isBlank() || diaValue?.let { it in 20..200 } == true) &&
         (sysValue == null || diaValue == null || diaValue < sysValue)
-    AlertDialog(
+    TelosDialog(
         onDismissRequest = onDismiss,
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_biometrics)) } },
@@ -1096,7 +1096,8 @@ private fun QuickAddDialog(
     val kcal = raw?.let { if (useKj) kotlin.math.round(it / 4.184f).toInt() else it } ?: 0
     val hasInput = kcal > 0 || listOf(proteinText, carbsText, fatText, fiberText).any { it.isNotBlank() }
     val canSave = kcalValid && macrosValid && hasInput
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss,
         containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.fit_quick_add)) } },

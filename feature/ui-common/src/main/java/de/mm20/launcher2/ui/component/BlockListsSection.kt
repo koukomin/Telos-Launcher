@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +37,7 @@ import de.mm20.launcher2.comms.blocklist.BlockListPresets
 import de.mm20.launcher2.comms.blocklist.BlockLists
 import de.mm20.launcher2.comms.blocklist.UpdateSchedule
 import kotlinx.coroutines.launch
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 /**
  * The block list controls shared by the web apps settings (domain lists) and the Telos Video
@@ -184,7 +184,7 @@ private fun AddCustomDialog(kind: BlockListKind, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("https://") }
     var invalid by remember { mutableStateOf(false) }
-    AlertDialog(
+    TelosDialog(
         containerColor = virtualAppPopup(),
         onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.blocklists_add_custom))  } },

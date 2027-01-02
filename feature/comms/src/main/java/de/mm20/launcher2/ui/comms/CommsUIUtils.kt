@@ -20,8 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,6 +53,7 @@ import de.mm20.launcher2.comms.model.CallType
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import de.mm20.launcher2.ui.component.TelosCard
 
 fun simAccentColor(key: String): Color = when (key) {
     "blue" -> Color(0xFF3A76F0)
@@ -259,17 +258,13 @@ fun CommsActionCard(
 ) {
     val container = MaterialTheme.colorScheme.surfaceContainer
     val tint = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 1f else 0.4f)
-    Card(
-        modifier = modifier
+    TelosCard(modifier = modifier
             .clip(CommsDetailShape)
             .semantics(mergeDescendants = true) {
                 contentDescription = label
                 role = Role.Button
             }
-            .clickable(enabled = enabled, onClick = onClick),
-        shape = CommsDetailShape,
-        colors = CardDefaults.cardColors(containerColor = container),
-    ) {
+            .clickable(enabled = enabled, onClick = onClick), shape = CommsDetailShape, containerColor = container) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -301,13 +296,9 @@ fun CommsDetailCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Card(
-        modifier = modifier
+    TelosCard(modifier = modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        shape = CommsDetailShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-    ) {
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier), shape = CommsDetailShape, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         Column(modifier = Modifier.padding(16.dp), content = content)
     }
 }

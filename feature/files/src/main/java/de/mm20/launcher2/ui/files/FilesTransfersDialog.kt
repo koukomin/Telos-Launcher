@@ -13,12 +13,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 fun FilesTransfersDialog(queue: FilesTransferQueue, onDismiss: () -> Unit) {
     val transfers by queue.items.collectAsStateWithLifecycle()
     var confirmClear by remember { mutableStateOf(false) }
-    AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = onDismiss,
+    TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_files_transfers_title))  } },
         text = {
             Column {
@@ -61,7 +62,7 @@ fun FilesTransfersDialog(queue: FilesTransferQueue, onDismiss: () -> Unit) {
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(I18nR.string.hc_close)) } },
         dismissButton = { TextButton(enabled = transfers.isNotEmpty(), onClick = { confirmClear = true }) { Text(stringResource(I18nR.string.telos_files_transfers_clear)) } })
-    if (confirmClear) AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmClear = false },
+    if (confirmClear) TelosDialog(containerColor = virtualAppPopup(), onDismissRequest = { confirmClear = false },
         title = { TelosCyberHeading { Text(stringResource(I18nR.string.telos_files_transfers_clear)) } },
         confirmButton = { TextButton(onClick = { confirmClear = false; queue.clearHistory() }) { Text(stringResource(I18nR.string.telos_files_transfers_clear), color = MaterialTheme.colorScheme.error) } },
         dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(I18nR.string.hc_cancel)) } })

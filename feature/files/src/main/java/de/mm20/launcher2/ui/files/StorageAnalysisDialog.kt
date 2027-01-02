@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import de.mm20.launcher2.helper.StorageAnalysis
 import kotlinx.coroutines.*
 import java.io.File
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Composable
 internal fun StorageAnalysisDialog(path: String, onOpenFolder: (String) -> Unit, onDismiss: () -> Unit) {
@@ -37,7 +38,7 @@ internal fun StorageAnalysisDialog(path: String, onOpenFolder: (String) -> Unit,
           catch (_: Exception) { failed = true }
         finally { busy = false }
     }
-    AlertDialog(containerColor = virtualAppPopup(), onDismissRequest = onDismiss,
+    TelosDialog(scrollableBody = false, containerColor = virtualAppPopup(), onDismissRequest = onDismiss,
         title = { TelosCyberHeading {  Text(stringResource(I18nR.string.telos_files_analyze))  } },
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 500.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {

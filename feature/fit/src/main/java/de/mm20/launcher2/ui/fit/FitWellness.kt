@@ -42,6 +42,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlinx.coroutines.delay
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 internal object FitBedtime {
     private const val Notify = "telos.fit.BEDTIME"
@@ -214,7 +215,8 @@ internal fun FitWellnessDialog(onDismiss: () -> Unit) {
     val inhale = phase < 4000
     val progress = if (!active) 0.2f else if (inhale) phase / 4000f else (10_000 - phase) / 6000f
     val accent = MaterialTheme.colorScheme.primary
-    AlertDialog(
+    TelosDialog(
+        scrollableBody = false,
         onDismissRequest = onDismiss, containerColor = virtualAppPopup(), title = { Text(stringResource(I18nR.string.au_music_sleep)) },
         text = {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {

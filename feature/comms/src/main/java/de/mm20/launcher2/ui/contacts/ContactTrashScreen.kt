@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,6 +38,7 @@ import de.mm20.launcher2.ui.component.virtualAppPopup
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
+import de.mm20.launcher2.ui.component.dialogs.TelosDialog
 
 @Serializable
 data object ContactTrashRoute : NavKey
@@ -125,7 +125,7 @@ fun ContactTrashScreen() {
     val pending = request?.takeIf { (item, _) -> shown.any { it.token == item.token } }
     pending?.let { (entry, restore) ->
         val action = if (restore) I18nR.string.hc_restore else I18nR.string.telos_trash_permanent
-        AlertDialog(
+        TelosDialog(
             containerColor = virtualAppPopup(),
             onDismissRequest = { if (!busy) request = null },
             title = { TelosCyberHeading { Text(stringResource(action)) } },
